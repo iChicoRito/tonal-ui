@@ -1,0 +1,6 @@
+openapi: 3.1.0
+info:
+  title: "Tonal UI sounds API"
+  version: 0.1.0
+  description: "Not used in this project. The app is a static front end with no HTTP endpoints."
+paths: {}

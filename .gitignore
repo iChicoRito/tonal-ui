@@ -1,0 +1,8 @@
+# Personal Claude Code files
+.claude/settings.local.json
+CLAUDE.local.md
+# agents-md-kit update files (merge them, then delete)
+*.kit-new
+# Local tool output
+.playwright-mcp/
+graphify-out/
