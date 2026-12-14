@@ -123,7 +123,7 @@ document.querySelector("#save").addEventListener("click", () => {
       </> },
       { id: "return", title: "Return value", body: <>
         <P><C>playSound(key)</C> returns the random pitch shift it used, in cents, or <C>null</C> when the key does not exist. Use the <C>null</C> to catch typos during development.</P>
-        <CopySnippet label="check.ts" code={`if (playSound("cta.lkie") === null) console.warn("Unknown sound key");`} />
+        <CopySnippet label="check.ts" code={`if (playSound("typo.click") === null) console.warn("Unknown sound key");`} />
       </> },
       { id: "pan", title: "Panning", body: <>
         <P>Pass a second argument from <C>-1</C> (left) to <C>1</C> (right) to place a sound. Without it, the engine picks a small random position inside <C>settings.width</C>.</P>
