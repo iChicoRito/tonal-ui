@@ -48,7 +48,8 @@ function start(id: string, rate: number, loop: number) {
   return () => { stopped = true; g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); src?.stop(ctx.currentTime + 0.6) }
 }
 
-const premium = (key: string) => !!BY_KEY.get(key)?.premium
+// plays from an MP3 preview (not code); all of them play while pre-production (ADR 0005)
+const premium = (key: string) => !BY_KEY.get(key)?.code
 
 /** Plays a free sound from code or a premium sound from its preview. Returns the random pitch shift in cents, or null. */
 export function playAny(key: string): number | null {

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Check, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 const TOKEN_RE = /(\/\/[^\n]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:import|from|export|function|return|const|let|var|if|else|true|false)\b|<\/?[a-zA-Z][\w-]*|\b[a-zA-Z_$][\w$]*(?=\s*\()|\b[a-zA-Z_$][\w$]*(?==))/g
 
@@ -35,5 +36,5 @@ export function CopySnippet({ code, label = "Code snippet" }: { code: string; la
   const tokens = useMemo(() => highlight(code), [code])
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; clearTimeout(timer.current) } }, [])
   async function copy() { clearTimeout(timer.current); setState("copying"); try { await navigator.clipboard.writeText(code); if (!mounted.current) return; setState("copied"); timer.current = setTimeout(() => setState("idle"), 2400) } catch { if (mounted.current) setState("error") } }
-  return <div data-slot="copy-snippet"><div><span>{label}</span><Button variant="secondary" size="sm" disabled={state === "copying"} onClick={copy}>{state === "copied" ? <Check /> : <Copy />}{state === "copied" ? "Copied" : state === "copying" ? "Copying…" : "Copy"}</Button></div><pre tabIndex={0} aria-label={label}><code>{tokens}</code></pre><p role="status">{state === "error" ? "Clipboard unavailable. Select and copy the code above." : ""}</p></div>
+  return <div data-slot="copy-snippet"><div><span>{label}</span><Button variant="secondary" size="sm" disabled={state === "copying"} onClick={copy}>{state === "copied" ? <Check /> : <Copy />}{state === "copied" ? "Copied" : state === "copying" ? "Copying…" : "Copy"}</Button></div><ScrollArea><pre tabIndex={0} aria-label={label} style={{ overflow: "visible", maxWidth: "none", width: "max-content", minWidth: "100%", paddingBottom: 10 }}><code>{tokens}</code></pre></ScrollArea><p role="status">{state === "error" ? "Clipboard unavailable. Select and copy the code above." : ""}</p></div>
 }

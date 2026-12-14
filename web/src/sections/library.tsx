@@ -550,7 +550,7 @@ function TypingPad({ kbSw, muted, onSwitch }: { kbSw: string; muted: boolean; on
     <Card className="mt-5 gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
-          <h3 className="text-base font-medium">Typing pad</h3>
+          <h3 className="flex items-center gap-2 text-base font-medium">Typing pad <Badge variant="secondary">Pro</Badge></h3>
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{current.name}</span> — {current.desc}. Keys on the left play on your left.
           </p>

@@ -9,7 +9,7 @@
 | Composer | The premium code that generates most sounds from a seeded plan (`plan`, `matPlan`, `GEN`, `SALT`, `ACTIONS`). |
 | Category | A set of sounds, such as `cta` or `ai`. 60 in total; listed in `GROUPS` in `web/src/lib/catalog.ts`. |
 | Group | A heading in the library side panel that holds categories, such as "Core UI" or "Styles". |
-| Tone | One of five Glaze colors (`iris`, `fern`, `clay`, `sun`, `ocean`) given to each category. Colors its glow and badge. |
+| Tone | A category's own color, `cat-<id>`: each of the 63 categories (60 main + 3 keyboard) gets its own color from a fixed list in `catalog.ts` (`CAT_COLORS`), picked so no two look alike, set with the same CSS variables as Glaze's five named tones (`iris`, `fern`, `clay`, `sun`, `ocean`), which the playground still uses. Colors its glow and badge. |
 | Loop | A sound that repeats until stopped (`playLoop` / `stopLoop`). Its cycle length is the `loop` field. |
 | Switch | A keyboard sound set for `playKey`, such as `holy-panda`. 30 in total (`switches`): 20 real mechanical switches (10 linear in `keyboard`, 10 tactile and clicky in `switch2`), each a bank of tuned resonators (`strikeBank` in `engine-core.js`), plus 10 other keyboards. `playKey` plays press and release; `playKeyUp` plays the release only. |
 | Spatial | Placement mode: `"off"`, `"stereo"` or `"3d"` (HRTF panning around the head). |

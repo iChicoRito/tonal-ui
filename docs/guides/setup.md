@@ -15,7 +15,7 @@ No environment variables or secrets are needed.
 After a premium recipe changes, render the previews again and commit the output (`web/public/previews/`, `web/src/lib/premium.json`):
 
 1. Once: `npx playwright install chromium` (inside `web/`).
-2. `npm run render:previews`. It takes about 5 minutes for 2,550 sounds.
+2. `npm run render:previews`. It takes about 5 minutes for 2,700 sounds.
 
 ## AI agent skills
 

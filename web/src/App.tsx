@@ -9,10 +9,11 @@ import { settings, switches, type Spatial } from "@/lib/ui-sounds"
 import { Header } from "@/sections/header"
 import { Hero } from "@/sections/hero"
 import { HowItWorks, Footer } from "@/sections/how"
-import { Docs } from "@/sections/docs"
+import { currentDoc, Docs } from "@/sections/docs"
 import { Library, SoundShowcase } from "@/sections/library"
 import { MiniPlayer } from "@/sections/mini-player"
 import { Playground } from "@/sections/playground"
+import { Pricing } from "@/sections/pricing"
 import { SettingsSheet } from "@/sections/settings-sheet"
 
 export type Material = "solid" | "glass" | "frost" | "aurora"
@@ -39,7 +40,7 @@ function load(): Prefs {
     if (o.cur === "fav" || CATS.some(([c]) => c === o.cur)) p.cur = o.cur
     if (Array.isArray(o.favs)) p.favs = o.favs.filter((k: unknown) => typeof k === "string" && BY_KEY.has(k))
     if (switches.some((s) => s.id === o.kbSw)) p.kbSw = o.kbSw
-    if (o.material === "solid" || o.material === "glass" || o.material === "frost" || o.material === "aurora") p.material = o.material
+    // Finish picker removed: everyone gets "solid" (Normal), even if an older visit saved another finish.
   } catch { /* corrupt storage: use defaults */ }
   return p
 }
@@ -82,20 +83,23 @@ const FINISH_GRAINIENT: Record<Material, Omit<GrainientProps, "lightMode" | "cla
 
 export type Now = { key: string; n: number } | null
 
-type Page = "home" | "sounds" | "playground" | "docs"
-// shortcut: path check instead of a router, fine for four pages; the host must serve index.html for /sounds, /docs, and /playground.
+type Page = "home" | "sounds" | "playground" | "docs" | "pricing"
+// shortcut: path check instead of a router, fine for a few pages; the host must serve index.html for /sounds, /docs, /docs/*, /playground, and /pricing.
 const path = location.pathname.replace(/\/+$/, "")
 const page: Page =
-  path === "/docs"
+  path === "/docs" || path.startsWith("/docs/")
     ? "docs"
     : path === "/playground"
       ? "playground"
       : path === "/sounds"
         ? "sounds"
-        : "home"
-if (page === "docs") document.title = "Documentation · Tonal UI sounds"
+        : path === "/pricing"
+          ? "pricing"
+          : "home"
+if (page === "docs") document.title = `${currentDoc().title} · Docs · Tonal UI sounds`
 else if (page === "playground") document.title = "Playground · Tonal UI sounds"
 else if (page === "sounds") document.title = "Sounds · Tonal UI sounds"
+else if (page === "pricing") document.title = "Pricing · Tonal UI sounds"
 
 export default function App() {
   const [prefs, setPrefs] = React.useState(load)
@@ -135,12 +139,8 @@ export default function App() {
     toast.add({ title: m ? "All sounds muted" : "Sounds on" })
   }
 
-  const setMaterial = React.useCallback((material: Material) => {
-    update({ material })
-  }, [update])
-
   return (
-    <div className={`relative isolate flex min-h-dvh flex-col bg-transparent ${page === "playground" ? "" : "pb-28"} text-foreground`}>
+    <div className={`relative isolate flex min-h-dvh flex-col bg-transparent ${page === "playground" || !dockNow ? "" : "pb-28"} text-foreground`}>
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
         <Grainient
           key={prefs.material}
@@ -151,11 +151,13 @@ export default function App() {
         />
         <div className="absolute inset-0 bg-background/85" />
       </div>
-      <Header material={prefs.material} onMaterial={setMaterial} playing={playing} page={page} />
+      <Header material={prefs.material} playing={playing} page={page} />
       {page === "docs" ? (
         <main className="flex-1"><Docs /></main>
       ) : page === "playground" ? (
         <main className="flex-1"><Playground prefs={prefs} update={update} play={play} now={now} setMuted={setMuted} /></main>
+      ) : page === "pricing" ? (
+        <main className="flex-1"><Pricing /></main>
       ) : page === "sounds" ? (
         <main className="flex-1"><Library prefs={prefs} update={update} play={playCard} now={now} /></main>
       ) : (

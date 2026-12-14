@@ -20,7 +20,7 @@ const SPARKS = [
 
 function PremiumBadge() {
   return (
-    <span className="relative inline-flex h-9 items-center overflow-hidden rounded-full p-px shadow-[0_0_18px_-4px_rgba(251,191,36,0.5)]">
+    <a href="/pricing" aria-label="Premium sound: see pricing" className="relative inline-flex h-9 cursor-pointer items-center overflow-hidden rounded-full p-px shadow-[0_0_18px_-4px_rgba(251,191,36,0.5)] outline-none transition hover:brightness-110 hover:shadow-[0_0_22px_-2px_rgba(251,191,36,0.65)] focus-visible:ring-2 focus-visible:ring-amber-300/70">
       {/* Animated rotating golden border */}
       <span
         aria-hidden
@@ -35,7 +35,7 @@ function PremiumBadge() {
           Premium
         </span>
       </span>
-    </span>
+    </a>
   )
 }
 
@@ -93,8 +93,8 @@ export function MiniPlayer({ now, playing, play, onAdjust }: { now: Now; playing
           </DialogHeader>
           {s && (
             <div className="grid min-w-0 gap-4">
-              <CopySnippet code={usageCode(s.key)} label="example.tsx" />
-              <CopySnippet code={`playSound("${s.key}")`} label="Sound key" />
+              <CopySnippet code={usageCode(s.snippet ?? s.key)} label="example.tsx" />
+              <CopySnippet code={`playSound("${s.snippet ?? s.key}")`} label="Sound key" />
             </div>
           )}
         </DialogContent>

@@ -93,11 +93,11 @@ try {
   const pages = await Promise.all(Array.from({ length: PAGES }, () => openPage(browser)))
   const info = await pages[0].evaluate(() => window.__info())
 
-  // tier.json is the source of truth: free and premium must not overlap and must cover every sound.
+  // shortcut: pre-production (ADR 0005), tier.json is only a label and free-labelled sounds may ship as previews,
+  // so free and premium can overlap. Before production, check again that they do not overlap and cover every sound.
   const free = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "web/src/lib/tier.json"), "utf8")).free)
-  const bad = info.premium.filter((k) => free.has(k))
-  const missing = info.all.filter((k) => !free.has(k) && !info.premium.includes(k))
-  if (bad.length || missing.length) throw new Error(`tier.json mismatch. Premium keys listed as free: ${bad.join(", ") || "none"}. Keys in no tier: ${missing.join(", ") || "none"}`)
+  const unknown = [...free].filter((k) => !info.all.includes(k))
+  if (unknown.length) throw new Error(`tier.json lists unknown keys as free: ${unknown.join(", ")}`)
 
   fs.mkdirSync(OUT, { recursive: true })
   const ids = new Set()

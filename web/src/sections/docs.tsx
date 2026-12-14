@@ -1,151 +1,136 @@
 import * as React from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { CopySnippet } from "@/components/ui/copy-snippet"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CATS } from "@/lib/catalog"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { PAGES, type DocPage } from "@/sections/docs-pages"
 
-const USE = `"use client";
-import { playSound } from "@/lib/ui-sounds";
+const GROUP_ORDER = [...new Set(PAGES.map((p) => p.group))]
 
-export function LikeButton() {
-  return <button onClick={() => playSound("cta.like")}>Like</button>;
-}`
-
-const TUNE = `import { settings, playKey } from "@/lib/ui-sounds";
-
-settings.randomPitch = true;   // vary pitch on each play
-settings.variation = 0.04;     // ±4%
-settings.humanize = true;      // tiny timing, tone and level changes
-settings.spatial = "3d";       // "off" | "stereo" | "3d"
-settings.width = 0.7;          // 0 to 1
-settings.space = 0.5;          // room echo, 0 to 1
-settings.volume = 0.8;
-settings.muted = false;
-
-// Mechanical keyboard: switch, key, pan (-1 left to 1 right)
-playKey("holy-panda", "key", -0.4);
-playKey("holy-panda", "space");`
-
-const API: [string, string][] = [
-  ['playSound(key)', 'Plays a sound, such as "cta.like". Returns the random pitch shift in cents, or null if the key does not exist.'],
-  ['playKey(switch, kind, pan?, mode?)', 'Plays a keyboard key. kind is "key", "space", "enter", "back" or "shift"; pan runs from -1 (left) to 1 (right). mode "auto" (default) plays press and release, "down" only the press, "up" only the release.'],
-  ['playKeyUp(switch, kind, pan?)', 'Plays only the release of a key, for keyup events.'],
-  ['testSpatial()', 'Plays one note on the left, then one on the right, to check headphones.'],
-  ['playLoop(key) / stopLoop(id) / stopAllLoops()', 'Starts a loop sound and returns its id; stopLoop fades it out.'],
-  ['library', 'Every sound in the file, by category: [id, name, description, use, icon, play, loop?].'],
-  ['switches', 'The 30 keyboard switches: { id, brand, name, desc }.'],
-]
-
-const SETTINGS: [string, string, string][] = [
-  ["volume", "0.8", "Master volume, 0 to 1."],
-  ["pitch", "1", "Base pitch multiplier. Below 1 is lower and calmer."],
-  ["randomPitch", "true", "Shift pitch a little on every play."],
-  ["variation", "0.04", "How far random pitch can move, as a fraction (0.04 = ±4%)."],
-  ["humanize", "true", "Tiny changes to timing, tone and loudness on every play."],
-  ["spatial", '"3d"', '"off", "stereo" or "3d" placement.'],
-  ["width", "0.7", "How far sounds spread left and right, 0 to 1."],
-  ["space", "0.5", "Room echo, 0 to 1."],
-  ["muted", "false", "Silence every sound."],
-]
-
-const Step = ({ id, n, title, children }: { id: string; n: number; title: string; children: React.ReactNode }) => (
-  <li id={id} className="grid scroll-mt-20 grid-cols-[2rem_minmax(0,1fr)] gap-4">
-    <span className="grid size-8 place-items-center rounded-full bg-muted text-sm font-medium">{n}</span>
-    <div className="grid gap-3"><h3 className="mt-1 font-medium">{title}</h3>{children}</div>
-  </li>
-)
-
-const NAV: [string, [string, string][]][] = [
-  ["Getting started", [["install", "Installation"], ["add-file", "Add the file"], ["play", "Play a sound"], ["tune", "Tune the settings"]]],
-  ["API reference", [["api", "Sound keys and exports"], ["settings", "settings"]]],
-]
-const IDS = NAV.flatMap(([, links]) => links.map(([id]) => id))
+/** The docs page for the current URL: /docs and unknown slugs show the first page. */
+export function currentDoc(): DocPage {
+  const slug = location.pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "")
+  return PAGES.find((p) => p.slug === slug) ?? PAGES[0]
+}
 
 /** Highlights the section nearest the top of the screen. */
-function useActiveId() {
-  const [active, setActive] = React.useState(IDS[0])
+function useActiveId(ids: string[]) {
+  const [active, setActive] = React.useState(ids[0])
   React.useEffect(() => {
-    const els = IDS.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
+    const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
     const io = new IntersectionObserver(
       (entries) => { const hit = entries.find((e) => e.isIntersecting); if (hit) setActive(hit.target.id) },
       { rootMargin: "-80px 0px -70% 0px" },
     )
     els.forEach((e) => io.observe(e))
     return () => io.disconnect()
-  }, [])
+  }, [ids])
   return active
 }
 
-function DocsSidebar() {
-  const active = useActiveId()
+function DocsSidebar({ page }: { page: DocPage }) {
   return (
-    <nav aria-label="Documentation" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] self-start overflow-y-auto border-r border-border/60 px-3 py-8 lg:block">
-      {NAV.map(([group, links], gi) => (
-        <div key={group} className={gi > 0 ? "mt-5 border-t border-border/50 pt-5" : ""}>
+    <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] self-start border-r border-border/60 lg:block"><ScrollArea className="h-full">
+    <nav aria-label="Documentation" className="px-3 py-8">
+      {GROUP_ORDER.map((group, gi) => (
+        <div key={group} className={gi > 0 ? "mt-6" : ""}>
           <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">{group}</p>
           <ul className="grid gap-0.5">
-            {links.map(([id, label]) => (
-              <li key={id}>
+            {PAGES.filter((p) => p.group === group).map((p) => (
+              <li key={p.slug}>
                 <Button
-                  variant={active === id ? "secondary" : "ghost"} size="sm"
-                  className={`w-full justify-start ${active === id ? "font-medium text-foreground" : "text-foreground/80 hover:text-foreground"}`}
-                  render={<a href={`#${id}`} aria-current={active === id ? "location" : undefined} />} nativeButton={false}
-                >{label}</Button>
+                  variant={p === page ? "secondary" : "ghost"} size="sm"
+                  className={`w-full justify-start gap-2.5 px-2.5 ${p === page ? "font-medium text-foreground" : "text-foreground/75 hover:text-foreground"}`}
+                  render={<a href={`/docs/${p.slug}`} aria-current={p === page ? "page" : undefined} />} nativeButton={false}
+                ><p.icon className="size-4 shrink-0 opacity-70" aria-hidden />{p.title}</Button>
               </li>
             ))}
           </ul>
         </div>
       ))}
     </nav>
+    </ScrollArea></div>
+  )
+}
+
+function OnThisPage({ page }: { page: DocPage }) {
+  const ids = React.useMemo(() => page.sections.map((s) => s.id), [page])
+  const active = useActiveId(ids)
+  return (
+    <div className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] self-start xl:block"><ScrollArea className="h-full">
+    <nav aria-label="On this page" className="py-8 pr-4">
+      <p className="mb-3 text-xs font-medium text-foreground">On this page</p>
+      <ul className="grid gap-2 border-l border-border/60 text-sm">
+        {page.sections.map((s) => (
+          <li key={s.id}>
+            <a
+              href={`#${s.id}`}
+              aria-current={active === s.id ? "location" : undefined}
+              className={`-ml-px block border-l pl-3 transition-colors ${active === s.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >{s.title}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    </ScrollArea></div>
+  )
+}
+
+function PrevNext({ page }: { page: DocPage }) {
+  const i = PAGES.indexOf(page)
+  const prev = PAGES[i - 1], next = PAGES[i + 1]
+  const card = "group grid gap-1 rounded-lg border border-border/70 px-4 py-3 transition-colors hover:bg-muted/50"
+  return (
+    <div className="mt-16 grid gap-3 border-t border-border/60 pt-8 sm:grid-cols-2">
+      {prev ? (
+        <a href={`/docs/${prev.slug}`} className={card}>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground"><ChevronLeft className="size-3.5" aria-hidden />Previous</span>
+          <span className="font-medium">{prev.title}</span>
+        </a>
+      ) : <span />}
+      {next && (
+        <a href={`/docs/${next.slug}`} className={`${card} text-right`}>
+          <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">Next<ChevronRight className="size-3.5" aria-hidden /></span>
+          <span className="font-medium">{next.title}</span>
+        </a>
+      )}
+    </div>
   )
 }
 
 export function Docs() {
+  const page = currentDoc()
   return (
-    <div className="grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <DocsSidebar />
-      <section className="min-w-0 px-4 pt-16 pb-16 sm:px-8 sm:pt-20 lg:px-12">
-        <h1 className="font-heading text-4xl font-semibold tracking-tight">Documentation</h1>
-        <p className="mt-2 text-muted-foreground">One file with no dependencies. Works in React, Next.js, Vue or plain JavaScript.</p>
-        <h3 id="install" className="mt-10 scroll-mt-20 text-xl font-semibold tracking-tight">Installation</h3>
-        <ol className="mt-6 grid gap-8">
-          <Step id="add-file" n={1} title="Add the file">
-            <p className="text-muted-foreground">The library is saved as <code className="font-mono text-sm">lib/ui-sounds.js</code>. Downloading the file is not available yet. Free sounds have a Copy code button in the library; premium sounds show a lock and play as previews only.</p>
-          </Step>
-          <Step id="play" n={2} title="Play a sound">
-            <p className="text-muted-foreground">Call it from a click, key press or pointer event, since browsers only allow audio after a user gesture.</p>
-            <CopySnippet code={USE} label="like-button.tsx" />
-          </Step>
-          <Step id="tune" n={3} title="Tune the settings">
-            <p className="text-muted-foreground">Change them once at startup, or wire them to your app's settings screen.</p>
-            <CopySnippet code={TUNE} label="settings.ts" />
-          </Step>
-        </ol>
-
-        <h3 id="api" className="mt-14 scroll-mt-20 text-xl font-semibold tracking-tight">API reference</h3>
-        <p className="mt-2 text-muted-foreground">
-          Sound keys are <code className="font-mono text-sm">category.id</code>. Categories: {CATS.map(([c]) => c).join(", ")}.
-          Open any free sound in the library and press Copy code to get its key.
-        </p>
-        <Table className="mt-4">
-          <TableHeader><TableRow><TableHead>Export</TableHead><TableHead>What it does</TableHead></TableRow></TableHeader>
-          <TableBody>
-            {API.map(([name, desc]) => (
-              <TableRow key={name}><TableCell className="align-top font-mono text-xs">{name}</TableCell><TableCell className="whitespace-normal">{desc}</TableCell></TableRow>
+    <div data-docs className="grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_14rem]">
+      <DocsSidebar page={page} />
+      <article className="min-w-0 px-4 pt-12 pb-16 sm:px-8 sm:pt-16 lg:px-12 lg:pt-8">
+        <div className="mx-auto max-w-3xl">
+          {/* Small screens have no sidebar: a page picker instead. */}
+          <select
+            aria-label="Documentation page"
+            className="mb-8 h-9 w-full rounded-md border border-border bg-background px-3 text-sm lg:hidden"
+            value={page.slug}
+            onChange={(e) => location.assign(`/docs/${e.target.value}`)}
+          >
+            {GROUP_ORDER.map((g) => (
+              <optgroup key={g} label={g}>{PAGES.filter((p) => p.group === g).map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</optgroup>
             ))}
-          </TableBody>
-        </Table>
-        <h4 id="settings" className="mt-8 scroll-mt-20 font-medium">settings</h4>
-        <Table className="mt-2">
-          <TableHeader><TableRow><TableHead>Field</TableHead><TableHead>Default</TableHead><TableHead>What it does</TableHead></TableRow></TableHeader>
-          <TableBody>
-            {SETTINGS.map(([name, def, desc]) => (
-              <TableRow key={name}><TableCell className="font-mono text-xs">{name}</TableCell><TableCell className="font-mono text-xs">{def}</TableCell><TableCell className="whitespace-normal">{desc}</TableCell></TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </section>
+          </select>
+          <p className="text-sm text-muted-foreground">Docs <span aria-hidden>/</span> {page.group}</p>
+          <h1 className="mt-2 font-heading text-4xl font-semibold tracking-tight">{page.title}</h1>
+          <p className="mt-3 text-lg text-muted-foreground">{page.desc}</p>
+          {page.sections.map((s) => (
+            <section key={s.id} id={s.id} className="mt-12 grid scroll-mt-20 gap-4">
+              <h2 className="group font-heading text-2xl font-semibold tracking-tight">
+                <a href={`#${s.id}`}>{s.title}<span aria-hidden className="ml-2 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground">#</span></a>
+              </h2>
+              {s.body}
+            </section>
+          ))}
+          <PrevNext page={page} />
+        </div>
+      </article>
+      <OnThisPage page={page} />
     </div>
   )
 }

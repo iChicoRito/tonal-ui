@@ -21,11 +21,14 @@ const text = files.filter((f) => /\.(js|mjs|cjs|css|html|json|txt|svg|webmanifes
 for (const f of files) if (f.endsWith(".map")) fail.push(`source map shipped: ${rel(f)}`)
 for (const [f, s] of text) if (s.includes("sourceMappingURL")) fail.push(`sourceMappingURL in ${f}`)
 
-// 2. Every "category.id" string must be a free key from tier.json.
-const free = new Set(JSON.parse(fs.readFileSync(path.join(WEB, "src/lib/tier.json"), "utf8")).free)
+// 2. Every "category.id" string must be a key that ships as code (sounds-free.js).
+// shortcut: pre-production (ADR 0005), tier.json is only a label and premium-labelled code still ships; check against tier.json again before production.
+const pubLib = (await import("../src/lib/ui-sounds.js")).library
+const free = new Set([...Object.keys(pubLib).flatMap((c) => pubLib[c].map((r) => `${c}.${r[0]}`)), ...JSON.parse(fs.readFileSync(path.join(WEB, "src/lib/tier.json"), "utf8")).free])
 const catalog = fs.readFileSync(path.join(WEB, "src/lib/catalog.ts"), "utf8")
 const cats = [...catalog.matchAll(/\["([a-z0-9]+)", "[^"]+"(?:, "[a-z]+")?\]/g)].map((m) => m[1])
-if (cats.length !== 60) fail.push(`expected 60 categories in catalog.ts, found ${cats.length}`)
+// 60 main categories (3,000 sounds) + 3 keyboard categories (150 sounds, separate).
+if (cats.length !== 63) fail.push(`expected 63 categories in catalog.ts (60 main + 3 keyboard), found ${cats.length}`)
 const keyRe = new RegExp(`["'\`](?:${cats.join("|")})\\.[a-z0-9-]+["'\`]`, "g")
 for (const [f, s] of text) for (const m of s.matchAll(keyRe)) {
   const k = m[0].slice(1, -1)
@@ -42,7 +45,9 @@ for (const [f, s] of text) {
 if (fs.existsSync(PREMIUM)) {
   const { keys, library } = await import(new URL(`file:///${PREMIUM.replaceAll("\\", "/")}`).href)
   const all = text.map(([, s]) => s).join("\n")
-  for (const k of keys) if (all.includes(k)) fail.push(`premium key ${k} in the build`)
+  // free keys (tier.json) may ship: their Copy code snippet shows them
+  const freeKeys = new Set(JSON.parse(fs.readFileSync(path.join(WEB, "src/lib/tier.json"), "utf8")).free)
+  for (const k of keys) if (!freeKeys.has(k) && all.includes(k)) fail.push(`premium key ${k} in the build`)
   // A recipe row starts ["<id>","<name>","<desc>",...]. A minifier renames the code in it but keeps these strings side by side,
   // while the public catalog (premium.json) never holds the id.
   const q = `["'\`]`, esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")

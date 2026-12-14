@@ -1,6 +1,6 @@
 # Project
 
-Tonal UI sounds: a landing page and docs page for a library of 3,000 UI sounds made from code with the Web Audio API. 450 free sounds ship as code; 2,550 premium sounds ship only as MP3 previews (ADR 0004). Visitors browse sounds by category, play them, and copy a `playSound("<category>.<id>")` snippet. Static front end only: no backend, no API, no database.
+Tonal UI sounds: a landing page and docs page for a library of 3,000 UI sounds (60 categories) plus 150 keyboard sounds (3 categories, kept separate), made from code with the Web Audio API. 450 sounds ship as code and 2,700 as MP3 previews (ADR 0004). Pre-production, `tier.json` only labels 150 as free; every sound plays (ADR 0005). Visitors browse sounds by category, play them, and copy a `playSound("<category>.<id>")` snippet. Static front end only: no backend, no API, no database.
 
 This is the main instruction file for all AI agents. Claude Code loads it automatically. Codex and other agents reach it through `AGENTS.md`.
 
@@ -40,7 +40,7 @@ web/src/lib/previews.ts    # Plays premium sounds from web/public/previews (gene
 sounds-premium/            # PRIVATE premium recipes + composer. Never import from web/src
 web/src/components/ui/     # Glaze UI components, copied from D:\Personal Files\Projects\WebApps\glazeui-template
 web/src/components/sound-glow.tsx  # Click glow (3D tunnel bloom), the one custom component
-web/src/sections/          # Page sections, incl. mini-player.tsx, library.tsx (/sounds), playground.tsx (/playground), and docs.tsx (/docs); App.tsx picks the page from location.pathname
+web/src/sections/          # Page sections, incl. mini-player.tsx, library.tsx (/sounds), playground.tsx (/playground), docs.tsx (/docs), and pricing.tsx (/pricing); App.tsx picks the page from location.pathname
 .claude/rules/     # Rules all agents follow (one topic per file)
 .claude/skills/    # Project-only skills for Claude Code only
 .agents/skills/    # Project-only skills, shared by all agents
@@ -67,7 +67,7 @@ No test or lint script exists. `npm run build` and `npm run check:bundle` are th
 - All app code lives in `web/`. Run npm commands there. Steps: `docs/guides/setup.md`.
 - Path alias `@/` maps to `web/src/` (`vite.config.ts`, `tsconfig.app.json`).
 - User settings are saved in the browser's `localStorage` under `tonal-ui-settings`.
-- Deploy: static files from `web/dist`; the host must serve `index.html` for `/sounds`, `/docs`, and `/playground`. See `docs/guides/deploy.md`.
+- Deploy: static files from `web/dist`; the host must serve `index.html` for `/sounds`, `/docs`, `/docs/*`, `/playground`, and `/pricing`. See `docs/guides/deploy.md`.
 
 # Where things go
 

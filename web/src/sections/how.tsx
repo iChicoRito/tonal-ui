@@ -60,7 +60,7 @@ export function Footer() {
     <footer className="border-t border-border/60">
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-7 text-sm text-muted-foreground">
         <span>tonal/ui · Crisp UI sounds for modern products</span>
-        <span>3,000 sounds across 60 categories · 450 free, 2,550 premium</span>
+        <span>3,000 sounds across 60 categories · 150 free, 2,850 premium</span>
       </div>
     </footer>
   )
