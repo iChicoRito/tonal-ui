@@ -1,7 +1,10 @@
+"use client"
+
 import * as React from "react"
+import Link from "next/link"
 import { Code, Crown, RotateCcw, SlidersHorizontal } from "lucide-react"
 
-import type { Now } from "@/App"
+import type { Now } from "@/components/sound-provider"
 import { AudioWaveform, useSimulatedLevels } from "@/components/ui/audio-waveform"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,7 +23,7 @@ const SPARKS = [
 
 function PremiumBadge() {
   return (
-    <a href="/pricing" aria-label="Premium sound: see pricing" className="relative inline-flex h-9 cursor-pointer items-center overflow-hidden rounded-full p-px shadow-[0_0_18px_-4px_rgba(251,191,36,0.5)] outline-none transition hover:brightness-110 hover:shadow-[0_0_22px_-2px_rgba(251,191,36,0.65)] focus-visible:ring-2 focus-visible:ring-amber-300/70">
+    <Link href="/pricing" aria-label="Premium sound: see pricing" className="relative inline-flex h-9 cursor-pointer items-center overflow-hidden rounded-full p-px shadow-[0_0_18px_-4px_rgba(251,191,36,0.5)] outline-none transition hover:brightness-110 hover:shadow-[0_0_22px_-2px_rgba(251,191,36,0.65)] focus-visible:ring-2 focus-visible:ring-amber-300/70">
       {/* Animated rotating golden border */}
       <span
         aria-hidden
@@ -35,7 +38,7 @@ function PremiumBadge() {
           Premium
         </span>
       </span>
-    </a>
+    </Link>
   )
 }
 

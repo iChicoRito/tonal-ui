@@ -1,4 +1,7 @@
+"use client"
+
 import * as React from "react"
+import Link from "next/link"
 import { AudioLines, Briefcase, Code, Crown, Gem, InfinityIcon, Keyboard, Music, RefreshCw, SlidersHorizontal, TextCursorInput, User, Users, Zap, type LucideIcon } from "lucide-react"
 
 import { PixelBurst } from "@/components/sound-glow"
@@ -152,7 +155,7 @@ export function Pricing() {
                 </p>
                 <p className="pc-muted mt-4 mb-8 text-base">{x.blurb}</p>
                 {x.id === "free" ? (
-                  <Button size="lg" className="pc-cta mt-auto h-12 rounded-full px-8 font-semibold sm:self-start" render={<a href="/sounds" />} nativeButton={false}>
+                  <Button size="lg" className="pc-cta mt-auto h-12 rounded-full px-8 font-semibold sm:self-start" render={<Link href="/sounds" />} nativeButton={false}>
                     {x.cta}
                   </Button>
                 ) : (

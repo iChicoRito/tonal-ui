@@ -1,4 +1,8 @@
+"use client"
+
 import * as React from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -6,12 +10,6 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { PAGES, type DocPage } from "@/sections/docs-pages"
 
 const GROUP_ORDER = [...new Set(PAGES.map((p) => p.group))]
-
-/** The docs page for the current URL: /docs and unknown slugs show the first page. */
-export function currentDoc(): DocPage {
-  const slug = location.pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "")
-  return PAGES.find((p) => p.slug === slug) ?? PAGES[0]
-}
 
 /** Highlights the section nearest the top of the screen. */
 function useActiveId(ids: string[]) {
@@ -41,7 +39,7 @@ function DocsSidebar({ page }: { page: DocPage }) {
                 <Button
                   variant={p === page ? "secondary" : "ghost"} size="sm"
                   className={`w-full justify-start gap-2.5 px-2.5 ${p === page ? "font-medium text-foreground" : "text-foreground/75 hover:text-foreground"}`}
-                  render={<a href={`/docs/${p.slug}`} aria-current={p === page ? "page" : undefined} />} nativeButton={false}
+                  render={<Link href={`/docs/${p.slug}`} aria-current={p === page ? "page" : undefined} />} nativeButton={false}
                 ><p.icon className="size-4 shrink-0 opacity-70" aria-hidden />{p.title}</Button>
               </li>
             ))}
@@ -83,23 +81,24 @@ function PrevNext({ page }: { page: DocPage }) {
   return (
     <div className="mt-16 grid gap-3 border-t border-border/60 pt-8 sm:grid-cols-2">
       {prev ? (
-        <a href={`/docs/${prev.slug}`} className={card}>
+        <Link href={`/docs/${prev.slug}`} className={card}>
           <span className="flex items-center gap-1 text-xs text-muted-foreground"><ChevronLeft className="size-3.5" aria-hidden />Previous</span>
           <span className="font-medium">{prev.title}</span>
-        </a>
+        </Link>
       ) : <span />}
       {next && (
-        <a href={`/docs/${next.slug}`} className={`${card} text-right`}>
+        <Link href={`/docs/${next.slug}`} className={`${card} text-right`}>
           <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">Next<ChevronRight className="size-3.5" aria-hidden /></span>
           <span className="font-medium">{next.title}</span>
-        </a>
+        </Link>
       )}
     </div>
   )
 }
 
-export function Docs() {
-  const page = currentDoc()
+export function Docs({ slug }: { slug?: string }) {
+  const router = useRouter()
+  const page = PAGES.find((p) => p.slug === slug) ?? PAGES[0]
   return (
     <div data-docs className="grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_14rem]">
       <DocsSidebar page={page} />
@@ -110,7 +109,7 @@ export function Docs() {
             aria-label="Documentation page"
             className="mb-8 h-9 w-full rounded-md border border-border bg-background px-3 text-sm lg:hidden"
             value={page.slug}
-            onChange={(e) => location.assign(`/docs/${e.target.value}`)}
+            onChange={(e) => router.push(`/docs/${e.target.value}`)}
           >
             {GROUP_ORDER.map((g) => (
               <optgroup key={g} label={g}>{PAGES.filter((p) => p.group === g).map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</optgroup>

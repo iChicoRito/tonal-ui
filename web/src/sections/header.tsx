@@ -1,4 +1,7 @@
-import type { Material } from "@/App"
+"use client"
+
+import Link from "next/link"
+import type { Material } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
 import { VoiceOrb } from "@/components/ui/voice-orb"
 import { cn } from "@/lib/utils"
@@ -22,16 +25,16 @@ export function Header({
   return (
     <header className={cn("sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300", HEADER_SURFACE[material])}>
       <div className={`flex h-14 items-center gap-4 px-4 ${page === "docs" || page === "sounds" ? "lg:px-6" : "mx-auto max-w-6xl"}`}>
-        <a href="/" className="flex items-center gap-2 font-semibold">
+        <Link href="/" className="flex items-center gap-2 font-semibold">
           <VoiceOrb size={22} state={playing ? "speaking" : "idle"} />
           tonal/ui
-        </a>
+        </Link>
         <nav className="ml-auto flex items-center gap-1 text-sm">
-          <Button variant={page === "sounds" ? "secondary" : "ghost"} size="sm" render={<a href="/sounds" aria-current={page === "sounds" ? "page" : undefined} />} nativeButton={false}>Sounds</Button>
-          <Button variant={page === "playground" ? "secondary" : "ghost"} size="sm" render={<a href="/playground" aria-current={page === "playground" ? "page" : undefined} />} nativeButton={false}>Playground</Button>
-          <Button variant={page === "docs" ? "secondary" : "ghost"} size="sm" render={<a href="/docs" aria-current={page === "docs" ? "page" : undefined} />} nativeButton={false}>Docs</Button>
-          <Button variant={page === "pricing" ? "secondary" : "ghost"} size="sm" render={<a href="/pricing" aria-current={page === "pricing" ? "page" : undefined} />} nativeButton={false}>Pricing</Button>
-          <Button variant="ghost" size="sm" className="max-sm:hidden" render={<a href="/#how" />} nativeButton={false}>How it works</Button>
+          <Button variant={page === "sounds" ? "secondary" : "ghost"} size="sm" render={<Link href="/sounds" aria-current={page === "sounds" ? "page" : undefined} />} nativeButton={false}>Sounds</Button>
+          <Button variant={page === "playground" ? "secondary" : "ghost"} size="sm" render={<Link href="/playground" aria-current={page === "playground" ? "page" : undefined} />} nativeButton={false}>Playground</Button>
+          <Button variant={page === "docs" ? "secondary" : "ghost"} size="sm" render={<Link href="/docs" aria-current={page === "docs" ? "page" : undefined} />} nativeButton={false}>Docs</Button>
+          <Button variant={page === "pricing" ? "secondary" : "ghost"} size="sm" render={<Link href="/pricing" aria-current={page === "pricing" ? "page" : undefined} />} nativeButton={false}>Pricing</Button>
+          <Button variant="ghost" size="sm" className="max-sm:hidden" render={<Link href="/#how" />} nativeButton={false}>How it works</Button>
         </nav>
       </div>
     </header>

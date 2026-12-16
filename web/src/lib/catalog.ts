@@ -106,14 +106,11 @@ const CAT_COLORS: readonly (readonly [number, number, number])[] = [
   [0.72, 0.08, 354],
   [0.9, 0.16, 96],
 ]
-if (typeof document !== "undefined") {
-  const css = CATS.map(([c], i) => {
-    const [L, C, h] = CAT_COLORS[i % CAT_COLORS.length]
-    return `[data-tone="cat-${c}"]{--tone-solid:oklch(${L - 0.25} ${C} ${h});--tone-soft:oklch(0.97 0.02 ${h});--tone-ink:oklch(${L - 0.32} ${C} ${h});--tone-edge:oklch(0.85 0.09 ${h});--tone-on:#fff}` +
-      `.dark [data-tone="cat-${c}"]{--tone-solid:oklch(${L} ${C} ${h});--tone-soft:oklch(${L} ${C} ${h} / 13%);--tone-ink:oklch(0.92 0.06 ${h});--tone-edge:oklch(${L} ${C} ${h} / 32%);--tone-on:oklch(0.25 0.08 ${h})}`
-  }).join("")
-  document.head.appendChild(Object.assign(document.createElement("style"), { textContent: css }))
-}
+export const CATEGORY_TONE_CSS = CATS.map(([c], i) => {
+  const [L, C, h] = CAT_COLORS[i % CAT_COLORS.length]
+  return `[data-tone="cat-${c}"]{--tone-solid:oklch(${L - 0.25} ${C} ${h});--tone-soft:oklch(0.97 0.02 ${h});--tone-ink:oklch(${L - 0.32} ${C} ${h});--tone-edge:oklch(0.85 0.09 ${h});--tone-on:#fff}` +
+    `.dark [data-tone="cat-${c}"]{--tone-solid:oklch(${L} ${C} ${h});--tone-soft:oklch(${L} ${C} ${h} / 13%);--tone-ink:oklch(0.92 0.06 ${h});--tone-edge:oklch(${L} ${C} ${h} / 32%);--tone-on:oklch(0.25 0.08 ${h})}`
+}).join("")
 
 export const usageCode = (key: string) => `"use client";
 import { playSound } from "@/lib/ui-sounds";

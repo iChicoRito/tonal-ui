@@ -1,7 +1,9 @@
+"use client"
+
 import * as React from "react"
 import { Keyboard, Sliders } from "lucide-react"
 
-import { type Now, type Prefs } from "@/App"
+import { type Now, type Prefs } from "@/components/sound-provider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { settings } from "@/lib/ui-sounds"
 import { KeyboardSim } from "./playground/keyboard-sim"
@@ -18,13 +20,14 @@ type Props = {
 
 type PlaygroundTab = "playground" | "keyboard"
 
-function initialTab(): PlaygroundTab {
-  if (location.hash === "#keyboard" || new URLSearchParams(location.search).get("tab") === "keyboard") return "keyboard"
-  return "playground"
-}
-
 export function Playground({ prefs, update, play }: Props) {
-  const [tab, setTab] = React.useState<PlaygroundTab>(initialTab)
+  const [tab, setTab] = React.useState<PlaygroundTab>("playground")
+
+  React.useEffect(() => {
+    if (window.location.hash === "#keyboard" || new URLSearchParams(window.location.search).get("tab") === "keyboard") {
+      setTab("keyboard")
+    }
+  }, [])
   const [originPan, setOriginPan] = React.useState<number | null>(null)
   const [source, setSource] = React.useState<ActiveSource>({
     label: "Touch Pad",
@@ -46,9 +49,9 @@ export function Playground({ prefs, update, play }: Props) {
   const switchTab = (next: string) => {
     const t: PlaygroundTab = next === "keyboard" ? "keyboard" : "playground"
     setTab(t)
-    const url = new URL(location.href)
+    const url = new URL(window.location.href)
     url.hash = t === "keyboard" ? "#keyboard" : ""
-    history.replaceState(null, "", url.pathname + url.search + url.hash)
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash)
   }
 
   return (

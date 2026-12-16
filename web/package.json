@@ -4,21 +4,23 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "next dev",
+    "build": "tsc --noEmit && next build",
+    "start": "next start",
     "render:previews": "node scripts/render-previews.mjs",
-    "check:bundle": "npm run build && node scripts/check-bundle.mjs"
+    "check:bundle": "npm run build && node scripts/check-bundle.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
-    "@tailwindcss/vite": "^4",
+    "@tailwindcss/postcss": "^4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.4.0",
     "lucide-react": "^1.43.0",
+    "next": "latest",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "shadcn": "^4.21.4",
@@ -28,12 +30,11 @@
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6",
     "playwright": "^1.66.0",
-    "typescript": "~6",
-    "vite": "^8"
+    "typescript": "~6"
   }
 }

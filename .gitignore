@@ -6,3 +6,11 @@ CLAUDE.local.md
 # Local tool output
 .playwright-mcp/
 graphify-out/
+# Next.js and Playwright
+web/.next/
+web/out/
+web/next-env.d.ts
+web/playwright-report/
+web/test-results/
+web/dist/
+web/tsconfig.tsbuildinfo

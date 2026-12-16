@@ -1,21 +1,38 @@
-// Fails if premium sound code reaches the public build. Run after `vite build` (npm run check:bundle does both).
-// Checks web/dist for: source maps, premium sound keys, composer data, and (when the private
-// ../sounds-premium folder is present) every premium key and recipe body.
+// Fails if premium sound code reaches the public build. Run after `next build` (npm run check:bundle does both).
+// Checks web/.next/static, prerendered web/.next/server/app (.html/.rsc), and web/public for: source maps,
+// premium sound keys, composer data, and (when the private ../sounds-premium folder is present) every premium key and recipe body.
 import fs from "node:fs"
 import path from "node:path"
 
 const WEB = path.resolve(import.meta.dirname, "..")
-const DIST = path.join(WEB, "dist")
+const NEXT_STATIC = path.join(WEB, ".next/static")
+const NEXT_SERVER_APP = path.join(WEB, ".next/server/app")
+const PUBLIC_DIR = path.join(WEB, "public")
 const PREMIUM = path.resolve(WEB, "../sounds-premium/index.js")
 const fail = []
 
 const files = []
-const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p) } }
-if (!fs.existsSync(DIST)) { console.error("web/dist not found. Run npm run build first."); process.exit(1) }
-walk(DIST)
-const rel = (f) => path.relative(DIST, f).replaceAll("\\", "/")
+const walk = (d, filter) => {
+  if (!fs.existsSync(d)) return
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name)
+    if (e.isDirectory()) walk(p, filter)
+    else if (!filter || filter(p)) files.push(p)
+  }
+}
+
+if (!fs.existsSync(NEXT_STATIC)) {
+  console.error("web/.next/static not found. Run npm run build first.")
+  process.exit(1)
+}
+
+walk(NEXT_STATIC)
+walk(NEXT_SERVER_APP, (p) => /\.(html|rsc)$/.test(p))
+walk(PUBLIC_DIR, (p) => !p.endsWith(".mp3"))
+
+const rel = (f) => path.relative(WEB, f).replaceAll("\\", "/")
 // Text that ships as code or markup. Preview MP3s are audio and are allowed.
-const text = files.filter((f) => /\.(js|mjs|cjs|css|html|json|txt|svg|webmanifest)$/.test(f)).map((f) => [rel(f), fs.readFileSync(f, "utf8")])
+const text = files.filter((f) => /\.(js|mjs|cjs|css|html|rsc|json|txt|svg|webmanifest)$/.test(f)).map((f) => [rel(f), fs.readFileSync(f, "utf8")])
 
 // 1. No source maps.
 for (const f of files) if (f.endsWith(".map")) fail.push(`source map shipped: ${rel(f)}`)
@@ -47,7 +64,9 @@ if (fs.existsSync(PREMIUM)) {
   const all = text.map(([, s]) => s).join("\n")
   // free keys (tier.json) may ship: their Copy code snippet shows them
   const freeKeys = new Set(JSON.parse(fs.readFileSync(path.join(WEB, "src/lib/tier.json"), "utf8")).free)
-  for (const k of keys) if (!freeKeys.has(k) && all.includes(k)) fail.push(`premium key ${k} in the build`)
+  for (const k of keys) if (!freeKeys.has(k)) {
+    if (all.includes(k)) fail.push(`premium key ${k} in the build`)
+  }
   // A recipe row starts ["<id>","<name>","<desc>",...]. A minifier renames the code in it but keeps these strings side by side,
   // while the public catalog (premium.json) never holds the id.
   const q = `["'\`]`, esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")

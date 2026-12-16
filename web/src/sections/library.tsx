@@ -1,7 +1,10 @@
+"use client"
+
 import * as React from "react"
+import Link from "next/link"
 import { ArrowUpRight, ChevronDown, Keyboard, ListMusic, PanelLeft, Search, Shuffle, Star, X } from "lucide-react"
 
-import type { Now, Prefs } from "@/App"
+import type { Now, Prefs } from "@/components/sound-provider"
 import { SoundGlow } from "@/components/sound-glow"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -82,7 +85,7 @@ function pickRandom(count: number): Sound[] {
 }
 
 export function SoundShowcase({ prefs, update, play, now }: Props) {
-  const [items, setItems] = React.useState<Sound[]>(() => pickRandom(20))
+  const [items, setItems] = React.useState<Sound[]>(() => ALL.slice(0, 20))
   const [loop, setLoop] = React.useState<{ key: string; id: number } | null>(null)
   const hovT = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const { favs } = prefs
@@ -121,7 +124,7 @@ export function SoundShowcase({ prefs, update, play, now }: Props) {
             <Shuffle className="size-3.5" aria-hidden />
             Shuffle
           </Button>
-          <Button size="sm" render={<a href="/sounds" />} nativeButton={false}>
+          <Button size="sm" render={<Link href="/sounds" />} nativeButton={false}>
             Browse all {ALL.length.toLocaleString()} sounds
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Button>
@@ -144,7 +147,7 @@ export function SoundShowcase({ prefs, update, play, now }: Props) {
       </div>
 
       <div className="mt-8 flex justify-center">
-        <Button variant="outline" render={<a href="/sounds" />} nativeButton={false}>
+        <Button variant="outline" render={<Link href="/sounds" />} nativeButton={false}>
           Explore all {ALL.length.toLocaleString()} sounds across {CATS.length} categories
           <ArrowUpRight className="size-4" aria-hidden />
         </Button>
@@ -432,7 +435,7 @@ type CardProps = { s: Sound; pulse: number; fav: boolean; looping: boolean; onPl
 
 const SoundCard = React.memo(function SoundCard({ s, pulse, fav, looping, onPlay, onFav, onHover }: CardProps) {
   const tone = catTone(s.cat)
-  const [sparks, setSparks] = React.useState(makeSparks)
+  const [sparks, setSparks] = React.useState<Spark[]>([])
   // Hover layers run endless animations, so mount them only while hovered (+300 ms for the fade-out).
   const [hot, setHot] = React.useState(false)
   const hotT = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -605,7 +608,7 @@ function TypingPad({ kbSw, muted, onSwitch }: { kbSw: string; muted: boolean; on
             variant="ghost"
             size="sm"
             className="h-8 gap-1 text-xs text-muted-foreground"
-            render={<a href="/playground#keyboard" />}
+            render={<Link href="/playground#keyboard" />}
             nativeButton={false}
           >
             Full simulator
