@@ -1,6 +1,8 @@
+"use client"
+
 import { Headphones, RotateCcw } from "lucide-react"
 
-import { DEF, type Prefs } from "@/App"
+import { DEF, type Prefs } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Slider } from "@/components/ui/slider"

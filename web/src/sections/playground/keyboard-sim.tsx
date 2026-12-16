@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { ChevronDown, Keyboard, RotateCcw } from "lucide-react"
 
@@ -154,11 +156,11 @@ const MODE_SECONDS: Record<TestMode, number> = { "15s": 15, "30s": 30, "60s": 60
 
 export function KeyboardSim({ kbSw, muted, onSwitch }: Props) {
   const [mode, setMode] = React.useState<TestMode>("30s")
-  const [target, setTarget] = React.useState(() => buildPassage(55))
+  const [target, setTarget] = React.useState(() => WORDS.slice(0, 55).join(" "))
   const [typed, setTyped] = React.useState("")
   const [startedAt, setStartedAt] = React.useState<number | null>(null)
   const [finishedAt, setFinishedAt] = React.useState<number | null>(null)
-  const [nowMs, setNowMs] = React.useState(() => performance.now())
+  const [nowMs, setNowMs] = React.useState(0)
   const [keystrokes, setKeystrokes] = React.useState(0)
   const [errors, setErrors] = React.useState(0)
   const [pressed, setPressed] = React.useState<Set<string>>(() => new Set())

@@ -1,4 +1,5 @@
 import * as React from "react"
+import Link from "next/link"
 import { BookOpen, CircleHelp, Code, Gem, Keyboard, KeyRound, Download, Play, Repeat, Rocket, SlidersHorizontal, Settings2, Music } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
@@ -55,11 +56,11 @@ export const PAGES: DocPage[] = [
       </> },
       { id: "order", title: "Read the docs in this order", body: <>
         <ol className="grid list-decimal gap-1.5 pl-5 leading-7 text-muted-foreground">
-          <li><a className="text-foreground underline underline-offset-4" href="/docs/quick-start">Quick start</a>: play your first sound.</li>
-          <li><a className="text-foreground underline underline-offset-4" href="/docs/installation">Installation</a>: add the file to your project.</li>
-          <li><a className="text-foreground underline underline-offset-4" href="/docs/playing-sounds">Playing sounds</a>: keys, events and panning.</li>
-          <li><a className="text-foreground underline underline-offset-4" href="/docs/settings-and-feel">Settings and feel</a>: tune the character.</li>
-          <li><a className="text-foreground underline underline-offset-4" href="/docs/api">API reference</a>: every export.</li>
+          <li><Link className="text-foreground underline underline-offset-4" href="/docs/quick-start">Quick start</Link>: play your first sound.</li>
+          <li><Link className="text-foreground underline underline-offset-4" href="/docs/installation">Installation</Link>: add the file to your project.</li>
+          <li><Link className="text-foreground underline underline-offset-4" href="/docs/playing-sounds">Playing sounds</Link>: keys, events and panning.</li>
+          <li><Link className="text-foreground underline underline-offset-4" href="/docs/settings-and-feel">Settings and feel</Link>: tune the character.</li>
+          <li><Link className="text-foreground underline underline-offset-4" href="/docs/api">API reference</Link>: every export.</li>
         </ol>
       </> },
     ],
@@ -68,8 +69,8 @@ export const PAGES: DocPage[] = [
     slug: "quick-start", group: "Getting started", title: "Quick start", icon: Rocket,
     desc: "Play your first sound in under a minute.",
     sections: [
-      { id: "pick", title: "1. Pick a sound", body: <P>Open the <a className="text-foreground underline underline-offset-4" href="/sounds">sound library</a>, play a few sounds, and press <b className="text-foreground">Copy code</b> on one you like. You get its key, such as <C>cta.like</C>.</P> },
-      { id: "add", title: "2. Add the file", body: <P>Save the library as <C>lib/ui-sounds.js</C> in your project. See <a className="text-foreground underline underline-offset-4" href="/docs/installation">Installation</a>.</P> },
+      { id: "pick", title: "1. Pick a sound", body: <P>Open the <Link className="text-foreground underline underline-offset-4" href="/sounds">sound library</Link>, play a few sounds, and press <b className="text-foreground">Copy code</b> on one you like. You get its key, such as <C>cta.like</C>.</P> },
+      { id: "add", title: "2. Add the file", body: <P>Save the library as <C>lib/ui-sounds.js</C> in your project. See <Link className="text-foreground underline underline-offset-4" href="/docs/installation">Installation</Link>.</P> },
       { id: "call", title: "3. Call it from an event", body: <>
         <CopySnippet label="like-button.tsx" code={`"use client";
 import { playSound } from "@/lib/ui-sounds";
@@ -119,7 +120,7 @@ document.querySelector("#save").addEventListener("click", () => {
     desc: "Sound keys, return values, panning and good places to use sound.",
     sections: [
       { id: "keys", title: "Sound keys", body: <>
-        <P>Every sound has a key in the form <C>category.id</C>, for example <C>notification.mention</C> or <C>feedback.error</C>. The full list of categories is on <a className="text-foreground underline underline-offset-4" href="/docs/sound-keys">Sound keys</a>.</P>
+        <P>Every sound has a key in the form <C>category.id</C>, for example <C>notification.mention</C> or <C>feedback.error</C>. The full list of categories is on <Link className="text-foreground underline underline-offset-4" href="/docs/sound-keys">Sound keys</Link>.</P>
       </> },
       { id: "return", title: "Return value", body: <>
         <P><C>playSound(key)</C> returns the random pitch shift it used, in cents, or <C>null</C> when the key does not exist. Use the <C>null</C> to catch typos during development.</P>
@@ -173,7 +174,7 @@ input.addEventListener("keydown", (e) => { if (!e.repeat) playKey("holy-panda", 
 input.addEventListener("keyup", (e) => playKeyUp("holy-panda", kind(e)));`} />
       </> },
       { id: "modes", title: "Press and release", body: <P>Leave <C>mode</C> out to play the full press and release in one go. Use <C>"down"</C> on keydown and <C>playKeyUp</C> on keyup to match the user's real timing.</P> },
-      { id: "switches", title: "Switches", body: <P>The <C>switches</C> export lists all 30: <C>{"{ id, brand, name, desc }"}</C>. Linear switches are smooth and deep, tactile ones have a bump, clicky ones add a sharp click. Try them in the <a className="text-foreground underline underline-offset-4" href="/playground">Playground</a>.</P> },
+      { id: "switches", title: "Switches", body: <P>The <C>switches</C> export lists all 30: <C>{"{ id, brand, name, desc }"}</C>. Linear switches are smooth and deep, tactile ones have a bump, clicky ones add a sharp click. Try them in the <Link className="text-foreground underline underline-offset-4" href="/playground">Playground</Link>.</P> },
       { id: "separate", title: "Separate from the main library", body: <P>The 150 keyboard sounds (Linear switches, Tactile and clicky switches, More keyboards) are kept apart from the {MAIN_TOTAL.toLocaleString()} UI sounds and play with <C>playSound</C> like any other key.</P> },
     ],
   },
@@ -284,7 +285,7 @@ playSynth({ kind: "pluck", freq: 392, bright: 0.8, pan: -0.5 });`} />
     desc: "What you can use today, and how premium sounds play on this site.",
     sections: [
       { id: "free", title: "Free sounds", body: <P>150 sounds are free. They have a Copy code button in the library and play live from code.</P> },
-      { id: "premium", title: "Premium sounds", body: <P>Premium sounds show a lock. On this site they play as pre-rendered previews, so their recipes are not shipped to the browser. See <a className="text-foreground underline underline-offset-4" href="/pricing">Pricing</a> for the packs.</P> },
+      { id: "premium", title: "Premium sounds", body: <P>Premium sounds show a lock. On this site they play as pre-rendered previews, so their recipes are not shipped to the browser. See <Link className="text-foreground underline underline-offset-4" href="/pricing">Pricing</Link> for the packs.</P> },
     ],
   },
   {

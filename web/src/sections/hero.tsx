@@ -1,7 +1,10 @@
+"use client"
+
 import * as React from "react"
+import Link from "next/link"
 import { Headphones, Play } from "lucide-react"
 
-import type { Now } from "@/App"
+import type { Now } from "@/components/sound-provider"
 import { PixelBurst } from "@/components/sound-glow"
 import { useSimulatedLevels } from "@/components/ui/audio-waveform"
 import { Badge } from "@/components/ui/badge"
@@ -106,8 +109,8 @@ export function Hero({ play, now, playing }: { play: (k: string) => void; now: N
         3,000 crisp, ready-to-use UI sounds across 60 categories, from delicate taps and notifications to keyboards and ambient loops. Built-in 3D spatial audio and natural variation included.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-2">
-        <Button size="lg" render={<a href="/sounds" />} nativeButton={false}><Play />Browse sounds</Button>
-        <Button size="lg" variant="outline" render={<a href="/docs" />} nativeButton={false}>Use it in your app</Button>
+        <Button size="lg" render={<Link href="/sounds" />} nativeButton={false}><Play />Browse sounds</Button>
+        <Button size="lg" variant="outline" render={<Link href="/docs" />} nativeButton={false}>Use it in your app</Button>
       </div>
       <div data-tone={tone} className="relative isolate mt-14 grid place-items-center">
         {lit && (

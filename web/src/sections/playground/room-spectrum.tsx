@@ -1,7 +1,9 @@
+"use client"
+
 import * as React from "react"
 import { Headphones, RotateCcw } from "lucide-react"
 
-import { DEF, type Prefs } from "@/App"
+import { DEF, type Prefs } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"

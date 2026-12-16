@@ -1,6 +1,6 @@
 # Project
 
-Tonal UI sounds: a landing page and docs page for a library of 3,000 UI sounds (60 categories) plus 150 keyboard sounds (3 categories, kept separate), made from code with the Web Audio API. 450 sounds ship as code and 2,700 as MP3 previews (ADR 0004). Pre-production, `tier.json` only labels 150 as free; every sound plays (ADR 0005). Visitors browse sounds by category, play them, and copy a `playSound("<category>.<id>")` snippet. Static front end only: no backend, no API, no database.
+Tonal UI sounds: a landing page and docs page for a library of 3,000 UI sounds (60 categories) plus 150 keyboard sounds (3 categories, kept separate), made from code with the Web Audio API. 450 sounds ship as code and 2,700 as MP3 previews (ADR 0004). Pre-production, `tier.json` only labels 150 as free; every sound plays (ADR 0005). Visitors browse sounds by category, play them, and copy a `playSound("<category>.<id>")` snippet. Runs as a Next.js App Router monolith in `web/` (ADR 0006); no backend API or database yet.
 
 This is the main instruction file for all AI agents. Claude Code loads it automatically. Codex and other agents reach it through `AGENTS.md`.
 
@@ -33,14 +33,17 @@ When code changes behavior, update the matching doc in the same change.
 # Structure
 
 ```text
-web/               # Landing page: Vite + React 19 + Tailwind 4, Glaze UI components
-web/src/lib/catalog.ts     # Category groups, tones, flat sound list, usage snippet
+web/               # Next.js 16 (App Router) + React 19 + Tailwind 4, Glaze UI components
+web/src/app/               # App Router routes (/, /sounds, /playground, /docs, /docs/[slug], /pricing) + root layout
+web/src/components/sound-provider.tsx  # Client audio + prefs context (localStorage)
+web/src/components/app-shell.tsx       # Persistent header, Grainient backdrop, MiniPlayer, SettingsSheet
+web/src/lib/catalog.ts     # Category groups, tones CSS, flat sound list, usage snippet
 web/src/lib/ui-sounds.js   # Public entry: engine-core.js (no recipes) + sounds-free.js; tier.json lists free keys
 web/src/lib/previews.ts    # Plays premium sounds from web/public/previews (generated with premium.json)
 sounds-premium/            # PRIVATE premium recipes + composer. Never import from web/src
 web/src/components/ui/     # Glaze UI components, copied from D:\Personal Files\Projects\WebApps\glazeui-template
 web/src/components/sound-glow.tsx  # Click glow (3D tunnel bloom), the one custom component
-web/src/sections/          # Page sections, incl. mini-player.tsx, library.tsx (/sounds), playground.tsx (/playground), docs.tsx (/docs), and pricing.tsx (/pricing); App.tsx picks the page from location.pathname
+web/src/sections/          # Page sections, incl. mini-player.tsx, library.tsx (/sounds), playground.tsx (/playground), docs.tsx (/docs), and pricing.tsx (/pricing)
 .claude/rules/     # Rules all agents follow (one topic per file)
 .claude/skills/    # Project-only skills for Claude Code only
 .agents/skills/    # Project-only skills, shared by all agents
@@ -53,21 +56,22 @@ prompts/           # Original task prompts (not code)
 ```bash
 # Dev (run inside web/)
 npm install                    # Install dependencies
-npm run dev                    # Dev server on http://localhost:5192
-npm run build                  # Type-check (tsc -b) and build to web/dist
-npm run preview                # Serve the built web/dist
-npm run check:bundle           # Build, then fail if premium code or source maps are in web/dist (CI runs this)
+npm run dev                    # Next.js dev server on http://localhost:3000
+npm run build                  # Type-check (tsc --noEmit) and build to web/.next
+npm run start                  # Serve the built Next.js app on http://localhost:3000
+npm run check:bundle           # Build, then fail if premium code or source maps are in public output (CI runs this)
+npm run test:e2e               # Run Playwright E2E suite against built Next.js server
 npm run render:previews        # Re-render premium MP3s (needs sounds-premium/ and Playwright Chromium)
 ```
 
-No test or lint script exists. `npm run build` and `npm run check:bundle` are the automatic checks. See `docs/guides/testing.md`.
+No unit test or lint script exists. `npm run check:bundle` and `npm run test:e2e` are the automatic checks. See `docs/guides/testing.md`.
 
 # Setup
 
 - All app code lives in `web/`. Run npm commands there. Steps: `docs/guides/setup.md`.
-- Path alias `@/` maps to `web/src/` (`vite.config.ts`, `tsconfig.app.json`).
+- Path alias `@/` maps to `web/src/` (`web/tsconfig.json`).
 - User settings are saved in the browser's `localStorage` under `tonal-ui-settings`.
-- Deploy: static files from `web/dist`; the host must serve `index.html` for `/sounds`, `/docs`, `/docs/*`, `/playground`, and `/pricing`. See `docs/guides/deploy.md`.
+- Deploy: Next.js app built to `web/.next/` and served via `npm run start`. See `docs/guides/deploy.md`.
 
 # Where things go
 

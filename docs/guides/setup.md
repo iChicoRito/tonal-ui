@@ -5,8 +5,8 @@ Run the project locally.
 1. Install Node.js and npm. TODO: required Node version (not pinned in the repo; no `.nvmrc` or `engines` field).
 2. Go to the app folder: `cd web`.
 3. Install dependencies: `npm install`.
-4. Start the dev server: `npm run dev`. It runs on http://localhost:5192 (`vite.config.ts`).
-5. Open http://localhost:5192 for the sound library and http://localhost:5192/docs for the docs page. Headphones help for 3D sound.
+4. Start the dev server: `npm run dev`. It runs on http://localhost:3000 (`package.json`).
+5. Open http://localhost:3000 for the sound library and http://localhost:3000/docs for the docs page. Headphones help for 3D sound.
 
 No environment variables or secrets are needed.
 

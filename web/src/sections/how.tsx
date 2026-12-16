@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ArrowUpRight, Bell, Dices, Headphones, Layers, Music, SlidersHorizontal, Volume2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,7 @@ export function HowItWorks() {
             variant="outline"
             size="sm"
             className="mt-5"
-            render={<a href="/playground" />}
+            render={<Link href="/playground" />}
             nativeButton={false}
           >
             Try the Playground
