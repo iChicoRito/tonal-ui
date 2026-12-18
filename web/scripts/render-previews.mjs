@@ -1,6 +1,6 @@
 // Renders every premium sound once to an MP3 preview, so the public site can play premium sounds
 // without shipping their recipes. Needs the private ../sounds-premium folder and Playwright Chromium.
-// Writes web/public/previews/<id>.mp3 and web/src/lib/premium.json (catalog rows, no keys, no code).
+// Writes web/storage/previews/<id>.mp3 and web/src/lib/premium.json (catalog rows, no keys, no code).
 // Run inside web/: npm run render:previews
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -9,7 +9,7 @@ import { Mp3Encoder } from "@breezystack/lamejs"
 import { chromium } from "playwright"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
-const OUT = path.join(ROOT, "web/public/previews")
+const OUT = path.join(ROOT, "web/storage/previews")
 const CATALOG = path.join(ROOT, "web/src/lib/premium.json")
 const PREMIUM = path.join(ROOT, "sounds-premium/index.js")
 const PAGES = 4
@@ -117,7 +117,7 @@ try {
 
   const rows = info.rows.map(([key, ...rest]) => [previewId(key), ...rest])
   fs.writeFileSync(CATALOG, "[\n" + rows.map((r) => JSON.stringify(r)).join(",\n") + "\n]\n")
-  console.log(`Rendered ${done} previews to web/public/previews and wrote web/src/lib/premium.json`)
+  console.log(`Rendered ${done} previews to web/storage/previews and wrote web/src/lib/premium.json`)
 } finally {
   await browser.close()
 }

@@ -47,7 +47,7 @@ const FINISH_GRAINIENT: Record<Material, Omit<GrainientProps, "lightMode" | "cla
   },
 }
 
-type Page = "home" | "sounds" | "playground" | "docs" | "pricing"
+type Page = "home" | "sounds" | "playground" | "docs" | "pricing" | "login" | "register" | "legal"
 
 function pageFromPath(pathname: string): Page {
   const path = pathname.replace(/\/+$/, "") || "/"
@@ -55,6 +55,9 @@ function pageFromPath(pathname: string): Page {
   if (path === "/playground") return "playground"
   if (path === "/sounds") return "sounds"
   if (path === "/pricing") return "pricing"
+  if (path === "/login") return "login"
+  if (path === "/register") return "register"
+  if (path === "/legal" || path.startsWith("/legal/")) return "legal"
   return "home"
 }
 

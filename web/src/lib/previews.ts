@@ -1,13 +1,18 @@
 import { BY_KEY } from "./catalog"
 import { addLoop, output, playLoop, playSound, settings } from "./ui-sounds"
 
-// Premium sounds play from pre-rendered, already-mastered MP3s (web/public/previews), never from code.
+// Premium sounds play from pre-rendered, already-mastered MP3s (stored server-side in web/storage/previews and served via /api/sounds/[id]), never from code.
 // Their key in the catalog is the preview's opaque id. Spatial and room settings are baked into the file.
 const buffers = new Map<string, Promise<AudioBuffer>>()
 const load = (id: string) => {
   let p = buffers.get(id)
   if (!p) {
-    p = fetch(`/previews/${id}.mp3`).then((r) => r.arrayBuffer()).then((b) => output().ctx.decodeAudioData(b))
+    p = fetch(`/api/sounds/${id}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`Sound request failed (${r.status})`)
+        return r.arrayBuffer()
+      })
+      .then((b) => output().ctx.decodeAudioData(b))
     p.catch(() => buffers.delete(id)) // retry on the next click
     buffers.set(id, p)
   }

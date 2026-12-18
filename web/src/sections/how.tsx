@@ -59,9 +59,19 @@ export function HowItWorks() {
 export function Footer() {
   return (
     <footer className="border-t border-border/60">
-      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-7 text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-7 text-sm text-muted-foreground">
         <span>tonal/ui · Crisp UI sounds for modern products</span>
-        <span>3,000 sounds across 60 categories · 150 free, 2,850 premium</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <span>3,000 sounds across 60 categories · 150 free, 2,850 premium</span>
+          <span className="flex items-center gap-3">
+            <Link href="/legal/terms" className="underline-offset-4 hover:text-foreground hover:underline">
+              Terms
+            </Link>
+            <Link href="/legal/privacy" className="underline-offset-4 hover:text-foreground hover:underline">
+              Privacy Policy
+            </Link>
+          </span>
+        </div>
       </div>
     </footer>
   )

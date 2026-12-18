@@ -32,6 +32,10 @@ test.describe("Tonal UI Next.js full flow", () => {
       { path: "/docs/quick-start", title: "Quick start · Docs · Tonal UI sounds", heading: "Quick start" },
       { path: "/docs/api", title: "API reference · Docs · Tonal UI sounds", heading: "API reference" },
       { path: "/pricing", title: "Pricing · Tonal UI sounds", heading: "Start free. Upgrade when you need more." },
+      { path: "/login", title: "Log in · Tonal UI sounds", heading: "Log in to tonal/ui" },
+      { path: "/register", title: "Create account · Tonal UI sounds", heading: "Create your account" },
+      { path: "/legal/terms", title: "Terms of Service · Tonal UI sounds", heading: "Terms of Service" },
+      { path: "/legal/privacy", title: "Privacy Policy · Tonal UI sounds", heading: "Privacy Policy" },
     ]
 
     for (const r of routes) {
@@ -95,10 +99,11 @@ test.describe("Tonal UI Next.js full flow", () => {
     await categoriesNav.getByRole("button", { name: /^AI\b/ }).click()
     await expect(page.getByRole("heading", { level: 3, name: "AI" })).toBeVisible()
 
-    const previewReq = page.waitForResponse((res) => /\/previews\/[a-f0-9]+\.mp3$/.test(res.url()))
+    const previewReq = page.waitForResponse((res) => /\/api\/sounds\/[a-f0-9]{16}$/.test(res.url()))
     await page.locator('button[aria-label^="Play "][aria-label$=", premium preview"]').first().click()
     const mp3Res = await previewReq
     expect(mp3Res.status()).toBe(200)
+    expect(mp3Res.headers()["content-type"]).toContain("audio/mpeg")
 
     const premiumLink = page.getByRole("link", { name: "Premium sound: see pricing" })
     await expect(premiumLink).toBeVisible()
@@ -218,5 +223,44 @@ test.describe("Tonal UI Next.js full flow", () => {
 
     await page.getByRole("tab", { name: "Premium" }).click()
     await expect(card).toHaveAttribute("data-tier", "premium")
+  })
+
+  test("register, login, and legal pages meet pre-production requirements", async ({ page }) => {
+    await page.goto("/register")
+    await expect(page.locator("form input")).toHaveCount(2)
+    await expect(page.getByLabel("Email")).toBeVisible()
+    await expect(page.getByLabel("Password")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0)
+
+    await expect(page.getByText(/By continuing, you agree to our/i)).toBeVisible()
+    await expect(page.getByRole("main").getByRole("link", { name: "Terms", exact: true })).toHaveAttribute("href", "/legal/terms")
+    await expect(page.getByRole("main").getByRole("link", { name: "Privacy Policy", exact: true })).toHaveAttribute("href", "/legal/privacy")
+
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("Enter a valid email address.")
+
+    await page.getByLabel("Email").fill("dev@example.com")
+    await page.getByLabel("Password").fill("strongpass123")
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page.getByText("Registration opens at launch")).toBeVisible()
+
+    await page.goto("/login")
+    await expect(page.getByLabel("Email")).toBeVisible()
+    await expect(page.getByLabel("Password")).toBeVisible()
+    const googleBtn = page.getByRole("button", { name: "Continue with Google" })
+    await expect(googleBtn).toBeVisible()
+    await googleBtn.click()
+    await expect(page.getByText("Google sign-in opens at launch")).toBeVisible()
+  })
+
+  test("direct /previews static path is closed and /api/sounds/[id] validates ids", async ({ request }) => {
+    const badId = await request.get("/api/sounds/not-a-valid-id")
+    expect(badId.status()).toBe(400)
+
+    const missingId = await request.get("/api/sounds/0000000000000000")
+    expect(missingId.status()).toBe(404)
+
+    const staticBypass = await request.get("/previews/0000000000000000.mp3")
+    expect(staticBypass.status()).toBe(404)
   })
 })

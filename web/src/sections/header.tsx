@@ -20,7 +20,7 @@ export function Header({
 }: {
   material: Material
   playing: boolean
-  page: "home" | "sounds" | "playground" | "docs" | "pricing"
+  page: "home" | "sounds" | "playground" | "docs" | "pricing" | "login" | "register" | "legal"
 }) {
   return (
     <header className={cn("sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300", HEADER_SURFACE[material])}>
@@ -35,6 +35,9 @@ export function Header({
           <Button variant={page === "docs" ? "secondary" : "ghost"} size="sm" render={<Link href="/docs" aria-current={page === "docs" ? "page" : undefined} />} nativeButton={false}>Docs</Button>
           <Button variant={page === "pricing" ? "secondary" : "ghost"} size="sm" render={<Link href="/pricing" aria-current={page === "pricing" ? "page" : undefined} />} nativeButton={false}>Pricing</Button>
           <Button variant="ghost" size="sm" className="max-sm:hidden" render={<Link href="/#how" />} nativeButton={false}>How it works</Button>
+          <span aria-hidden className="mx-1 h-4 w-px bg-border/60 max-sm:hidden" />
+          <Button variant={page === "login" ? "secondary" : "ghost"} size="sm" render={<Link href="/login" aria-current={page === "login" ? "page" : undefined} />} nativeButton={false}>Log in</Button>
+          <Button variant={page === "register" ? "secondary" : "outline"} size="sm" render={<Link href="/register" aria-current={page === "register" ? "page" : undefined} />} nativeButton={false}>Sign up</Button>
         </nav>
       </div>
     </header>
