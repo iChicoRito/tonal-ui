@@ -1,45 +1,341 @@
 "use client"
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Columns3,
   Download,
   Search,
+  SearchX,
+  type LucideIcon,
 } from "lucide-react"
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Badge as Pill } from "@/components/ui/badge"
-import { Sheet, SheetContent, SheetTitle, SheetHeader } from "@/components/ui/sheet"
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+
+const detailSizes = {
+  sm: "sm:max-w-md",
+  md: "sm:max-w-xl",
+  lg: "sm:max-w-2xl",
+} as const
 
 export function Detail({
   title,
+  description,
+  badges,
+  footer,
+  size = "lg",
   onClose,
   children,
 }: {
   title: ReactNode
+  description?: ReactNode
+  badges?: ReactNode
+  footer?: ReactNode
+  size?: "sm" | "md" | "lg"
   onClose: () => void
   children: ReactNode
 }) {
+  const popup = useRef<HTMLDivElement>(null)
   return (
-    <Sheet
+    <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
     >
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader className="border-b pr-12">
-          <SheetTitle className="break-words">{title}</SheetTitle>
-        </SheetHeader>
-        <div className="space-y-5 px-5 pb-8 wrap-anywhere">{children}</div>
-      </SheetContent>
-    </Sheet>
+      <DialogContent
+        ref={popup}
+        initialFocus={popup}
+        className={cn("flex max-h-[min(88dvh,56rem)] flex-col gap-0 overflow-hidden rounded-xl p-0", detailSizes[size])}
+      >
+        <DialogHeader className="gap-1.5 border-b px-6 pt-5 pb-4 pr-14">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <DialogTitle className="text-lg font-semibold tracking-tight break-words">{title}</DialogTitle>
+            {badges}
+          </div>
+          {description && (
+            <DialogDescription className="break-words" render={<div />}>
+              {description}
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        <ScrollArea className="flex min-h-0 flex-auto flex-col">
+          <div className="grid gap-6 px-6 py-5 wrap-anywhere">{children}</div>
+        </ScrollArea>
+        {footer && (
+          <DialogFooter className="mx-0 mb-0 rounded-b-xl border-t bg-muted/35 px-6 py-3.5 sm:items-center">
+            {footer}
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+export function Section({
+  title,
+  hint,
+  note,
+  action,
+  surface,
+  tone,
+  children,
+}: {
+  title: ReactNode
+  hint?: ReactNode
+  note?: ReactNode
+  action?: ReactNode
+  surface?: boolean
+  tone?: "danger"
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={cn(
+        "grid gap-3",
+        tone === "danger" && "rounded-lg border border-destructive/25 bg-destructive/[0.04] p-4",
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className={cn("text-sm font-semibold", tone === "danger" && "text-destructive")}>{title}</h3>
+        {(hint || action) && (
+          <div className="flex items-center gap-3">
+            {hint && <p className="text-xs text-muted-foreground tabular-nums">{hint}</p>}
+            {action}
+          </div>
+        )}
+      </div>
+      {note && <p className="-mt-1.5 text-xs text-muted-foreground">{note}</p>}
+      {surface && tone !== "danger" ? (
+        <div className="grid gap-4 rounded-lg border bg-muted/20 p-4">{children}</div>
+      ) : (
+        children
+      )}
+    </section>
+  )
+}
+export function Facts({ items }: { items: [ReactNode, ReactNode][] }) {
+  return (
+    <dl className="divide-y divide-border/60 overflow-hidden rounded-lg border bg-muted/20 text-sm">
+      {items.map(([label, value], i) => (
+        <div key={i} className="grid gap-0.5 px-3.5 py-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+          <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+          <dd className="min-w-0 text-sm text-foreground tabular-nums">{value ?? "—"}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+export function Field({
+  label,
+  hint,
+  htmlFor,
+  className,
+  children,
+}: {
+  label: ReactNode
+  hint?: ReactNode
+  htmlFor?: string
+  className?: string
+  children: ReactNode
+}) {
+  const header = (
+    <div className="flex items-baseline justify-between gap-2 text-xs font-medium text-muted-foreground">
+      <span>{label}</span>
+      {hint && <span className="font-normal tabular-nums">{hint}</span>}
+    </div>
+  )
+  if (htmlFor) {
+    return (
+      <div className={cn("grid gap-1.5", className)}>
+        <label htmlFor={htmlFor}>{header}</label>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <label className={cn("grid gap-1.5", className)}>
+      {header}
+      {children}
+    </label>
+  )
+}
+// One readable date format everywhere: "Dec 18, 2026" or "Dec 18, 2026, 9:04 PM".
+export function when(value?: string) {
+  if (!value) return "—"
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return new Date(value + "T00:00").toLocaleDateString("en-US", { dateStyle: "medium" })
+  const d = new Date(value)
+  return isNaN(+d) ? value : d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
+}
+// Recharts styles from theme tokens, so charts follow light and dark mode.
+export const chartTick = { fill: "var(--muted-foreground)", fontSize: 11 }
+export const chartTooltip = {
+  contentStyle: {
+    background: "var(--popover)",
+    color: "var(--popover-foreground)",
+    border: "1px solid var(--border)",
+    borderRadius: 8,
+    boxShadow: "0 4px 16px rgb(0 0 0 / 0.12)",
+    fontSize: 12,
+    padding: "6px 10px",
+  },
+  labelStyle: { color: "var(--muted-foreground)", marginBottom: 2 },
+  itemStyle: { color: "var(--popover-foreground)", padding: 0 },
+}
+export const plural = (n: number, word: string) => n + " " + word + (n === 1 ? "" : "s")
+// Rows of "date · text" (or plain text) shown as a quiet timeline.
+export function Timeline({ rows, empty }: { rows: string[]; empty: ReactNode }) {
+  if (!rows.length) return <>{empty}</>
+  return (
+    <ol className="relative ml-1.5 grid gap-3 border-l border-border/80 pl-4 text-sm">
+      {rows.map((text, i) => {
+        const [head, ...rest] = text.split(" · ")
+        const dated = rest.length > 0 && /^\d{4}-\d{2}-\d{2}/.test(head)
+        return (
+          <li key={i} className="relative grid gap-0.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+            <span
+              aria-hidden="true"
+              className="absolute -left-[20.5px] top-1.5 size-2 rounded-full bg-muted-foreground/45 ring-4 ring-popover"
+            />
+            {dated && <span className="text-xs text-muted-foreground tabular-nums">{when(head)}</span>}
+            <span className={cn("whitespace-pre-wrap break-words text-foreground", !dated && "sm:col-span-2")}>
+              {dated ? rest.join(" · ") : text}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+const iso = (d: Date) =>
+  d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+export function DatePicker({
+  label,
+  value,
+  onChange,
+  min,
+  placeholder = "Pick a date",
+  className,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  min?: string
+  placeholder?: string
+  className?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const date = value ? new Date(value + "T00:00") : undefined
+  const earliest = min ? new Date(min + "T00:00") : undefined
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            aria-label={label}
+            className={cn("h-9 justify-start font-normal", !date && "text-muted-foreground", className)}
+          />
+        }
+      >
+        <CalendarDays />
+        {date ? date.toLocaleDateString("en-US", { dateStyle: "medium" }) : placeholder}
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={date}
+          defaultMonth={date ?? earliest}
+          disabled={earliest ? { before: earliest } : undefined}
+          onSelect={(d) => {
+            onChange(d ? iso(d) : "")
+            setOpen(false)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+type Option = string | { value: string; label: ReactNode }
+export function Choice({
+  label,
+  options,
+  value,
+  defaultValue,
+  onChange,
+  name,
+  className,
+}: {
+  label: string
+  options: Option[]
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+  name?: string
+  className?: string
+}) {
+  const items = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o))
+  return (
+    <Select
+      items={items}
+      name={name}
+      value={value}
+      defaultValue={value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
+      onValueChange={(v) => {
+        if (v != null) onChange?.(v)
+      }}
+    >
+      <SelectTrigger aria-label={label} className={cn("h-9 min-w-28 max-w-full", className)}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        {items.map((i) => (
+          <SelectItem key={i.value} value={i.value}>
+            {i.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+export function EmptyState({
+  icon: Icon,
+  title,
+  children,
+  action,
+  className,
+}: {
+  icon: LucideIcon
+  title: ReactNode
+  children?: ReactNode
+  action?: ReactNode
+  className?: string
+}) {
+  return (
+    <Empty className={cn("border", className)}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Icon />
+        </EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        {children && <EmptyDescription>{children}</EmptyDescription>}
+      </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
+    </Empty>
   )
 }
 export function Badge({ value }: { value: string }) {
@@ -157,39 +453,26 @@ export function Grid<T extends { id: string }>({
           />
         </div>
         {filters.map((k) => (
-          <select
+          <Choice
             key={k}
-            className="control h-9"
-            aria-label={columns[k] || k}
+            label={columns[k] || k}
             value={filtersBy[k] || ""}
-            onChange={(e) => filter({ ...filtersBy, [k]: e.target.value })}
-          >
-            <option value="">{columns[k] || k}</option>
-            {[...new Set(rows.map((r) => text(r, k)))]
-              .filter(Boolean)
-              .sort()
-              .map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-          </select>
+            onChange={(v) => {
+              filter({ ...filtersBy, [k]: v })
+              move(0)
+              check([])
+            }}
+            options={[
+              { value: "", label: columns[k] || k },
+              ...[...new Set(rows.map((r) => text(r, k)))].filter(Boolean).sort(),
+            ]}
+          />
         ))}
         {date && (
           <div className="flex flex-wrap gap-1 items-center">
-            <input
-              type="date"
-              aria-label="From"
-              className="control h-9"
-              value={from}
-              onChange={(e) => start(e.target.value)}
-            />
+            <DatePicker label="From" placeholder="From" value={from} onChange={(v) => { start(v); move(0); check([]) }} />
             –
-            <input
-              type="date"
-              className="control h-9"
-              aria-label="To"
-              value={to}
-              onChange={(e) => end(e.target.value)}
-            />
+            <DatePicker label="To" placeholder="To" min={from} value={to} onChange={(v) => { end(v); move(0); check([]) }} />
           </div>
         )}
         <Button variant="outline" aria-label="Columns" onClick={() => choose(true)}>
@@ -202,19 +485,33 @@ export function Grid<T extends { id: string }>({
         </Button>
       </div>
       <Dialog open={choosing} onOpenChange={choose}>
-        <DialogContent>
-          <DialogTitle>Visible columns</DialogTitle>
-          {keys.map((k) => (
-            <label key={k} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={visible.includes(k)}
-                disabled={visible.length === 1 && visible.includes(k)}
-                onChange={(e) => hide(e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k])}
-              />
-              {columns[k]}
-            </label>
-          ))}
+        <DialogContent className="gap-0 overflow-hidden rounded-xl p-0 sm:max-w-md">
+          <DialogHeader className="gap-1 border-b px-6 pt-5 pb-4 pr-14">
+            <DialogTitle className="text-base font-semibold">Visible columns</DialogTitle>
+            <DialogDescription>
+              {visible.length} of {keys.length} columns shown
+            </DialogDescription>
+          </DialogHeader>
+          <div className="px-6 py-4">
+            <div className="divide-y overflow-hidden rounded-lg border bg-muted/15">
+              {keys.map((k) => (
+                <label
+                  key={k}
+                  className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-sm transition-colors hover:bg-muted/50"
+                >
+                  <Checkbox
+                    checked={visible.includes(k)}
+                    disabled={visible.length === 1 && visible.includes(k)}
+                    onCheckedChange={(on) => hide(on ? hidden.filter((x) => x !== k) : [...hidden, k])}
+                  />
+                  <span>{columns[k]}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <DialogFooter className="mx-0 mb-0 rounded-b-xl border-t bg-muted/35 px-6 py-3">
+            <Button onClick={() => choose(false)}>Done</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
       {selected.length > 0 && (
@@ -231,11 +528,10 @@ export function Grid<T extends { id: string }>({
           <TableHeader className="bg-muted/50">
             <TableRow>
               <TableHead className="w-10 pl-4">
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label="Select page"
                   checked={all}
-                  onChange={() =>
+                  onCheckedChange={() =>
                     check(
                       all
                         ? checked.filter((id) => !shown.some((r) => r.id === id))
@@ -275,16 +571,15 @@ export function Grid<T extends { id: string }>({
                   if (e.target === e.currentTarget && e.key === "Enter") onOpen?.(r)
                 }}
                 onClick={(e) => {
-                  if (!(e.target as Element).closest("input,a,button,select,label,[role=button]")) onOpen?.(r)
+                  if (!(e.target as Element).closest("input,a,button,select,label,[role=button],[role=checkbox]")) onOpen?.(r)
                 }}
               >
                 <TableCell className="pl-4">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={"Select " + r.id}
                     checked={checked.includes(r.id)}
-                    onChange={(e) =>
-                      check(e.target.checked ? [...checked, r.id] : checked.filter((x) => x !== r.id))
+                    onCheckedChange={(on) =>
+                      check(on ? [...checked, r.id] : checked.filter((x) => x !== r.id))
                     }
                   />
                 </TableCell>
@@ -298,39 +593,42 @@ export function Grid<T extends { id: string }>({
           </TableBody>
         </Table>
         {!shown.length && (
-          <div className="p-10 text-center text-muted-foreground">
-            No results found.{" "}
-            <Button
-              variant="link"
-              onClick={() => {
-                query("")
-                filter({})
-                start("")
-                end("")
-              }}
-            >
-              Clear filters
-            </Button>
-          </div>
+          <EmptyState
+            icon={SearchX}
+            title="No results found"
+            className="rounded-none border-0"
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  query("")
+                  filter({})
+                  start("")
+                  end("")
+                }}
+              >
+                Clear filters
+              </Button>
+            }
+          >
+            Try another search or remove a filter.
+          </EmptyState>
         )}
         <div className="flex flex-wrap items-center gap-2 border-t p-3 text-xs text-muted-foreground">
           <span className="mr-auto">
             {results.length ? index * size + 1 : 0}–{index * size + shown.length} of{" "}
             {results.length.toLocaleString()}
           </span>
-          <select
-            className="control"
-            aria-label="Rows per page"
-            value={size}
-            onChange={(e) => {
-              resize(+e.target.value)
+          <Choice
+            label="Rows per page"
+            className="h-8 min-w-20"
+            value={String(size)}
+            onChange={(v) => {
+              resize(+v)
               move(0)
             }}
-          >
-            {[15, 30, 50, 100].map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
+            options={["15", "30", "50", "100"]}
+          />
           <Button
             size="icon-sm"
             variant="outline"

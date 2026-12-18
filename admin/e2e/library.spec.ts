@@ -1,4 +1,5 @@
 ﻿import { test, expect } from "@playwright/test"
+import { pick } from "./pick"
 import catalog from "../src/catalog.json" with { type: "json" }
 
 test("exports real metadata and preview references", () => {
@@ -34,7 +35,7 @@ test("checks 149, 150 and 151 and shows changes in category totals", async ({ pa
   await primary.check()
   await expect(page.getByText("151 / 150 free")).toBeVisible()
   await primary.uncheck()
-  await page.getByLabel("Category plan").selectOption("Ultra")
+  await pick(page, "Category plan", "Ultra")
   await page.getByRole("button", { name: "Done", exact: true }).click()
   await review.click()
   await expect(page.getByText("1,800").last()).toBeVisible()

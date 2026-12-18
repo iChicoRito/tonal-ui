@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import { pick } from "./pick"
 test("navigation, search, export and recovery", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible()
@@ -20,7 +21,7 @@ test("navigation, search, export and recovery", async ({ page }) => {
 test("development roles", async ({ page }) => {
   test.skip(!process.env.DEV_TEST)
   await page.goto("/")
-  await page.getByLabel("Switch role").selectOption("Support")
+  await pick(page, "Switch role", "Support")
   await expect(page.getByText(/revenue/i)).toHaveCount(0)
   await page.goto("/orders")
   await expect(page.locator("tbody tr").first()).toBeVisible()

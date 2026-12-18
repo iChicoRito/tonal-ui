@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test"
+import { pick } from "./pick"
 
 test("dashboard range updates the charts", async ({ page }) => {
   await page.goto("/dashboard")
   await expect(page.getByText("Revenue today")).toBeVisible()
-  await page.getByLabel("Reporting period").selectOption("7")
+  await pick(page, "Reporting period", "Last 7 days")
   await expect(page.getByText("Previous 7 days")).toBeVisible()
   await expect(page.getByText("Top 10 sounds")).toBeVisible()
 })

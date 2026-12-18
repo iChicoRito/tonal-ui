@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge, Detail, Grid } from "@/shared"
+import { Badge, Choice, Detail, Facts, Field, Grid, Section, when } from "@/shared"
 import { roles } from "./insight-service"
 import type { ScreenProps } from "./types"
 
@@ -42,20 +42,38 @@ export default function Staff({ db, actor, go, page, id, run }: ScreenProps) {
           }}
         />
         {item && (
-          <Detail title={item.action} onClose={close}>
-            <p>
-              {item.target} · {new Date(item.time).toLocaleString()}
-            </p>
-            <p>{item.admin}</p>
-            <p>Reason · {item.reason || "—"}</p>
-            {(["before", "after"] as const).map((key) => (
-              <section key={key}>
-                <h3 className="mb-2 font-semibold capitalize">{key}</h3>
-                <pre className="rounded-xl bg-muted p-4 text-xs whitespace-pre-wrap wrap-anywhere">
-                  {format(item[key])}
-                </pre>
-              </section>
-            ))}
+          <Detail
+            size="lg"
+            title={item.action}
+            description={
+              <>
+                {item.admin} · {when(item.time)} · <span className="font-mono text-xs">{item.id}</span>
+              </>
+            }
+            onClose={close}
+          >
+            <Section title="Details">
+              <Facts
+                items={[
+                  ["Target", <span className="font-mono text-xs">{item.target}</span>],
+                  ["Reason", item.reason || "—"],
+                ]}
+              />
+            </Section>
+            <Section title="Change">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(["before", "after"] as const).map((key) => (
+                  <div key={key} className="grid min-w-0 content-start overflow-hidden rounded-lg border bg-muted/20">
+                    <div className="border-b bg-muted/40 px-3 py-1.5 text-xs font-medium capitalize text-muted-foreground">
+                      {key}
+                    </div>
+                    <pre className="p-3 text-xs leading-relaxed whitespace-pre-wrap wrap-anywhere">
+                      {format(item[key])}
+                    </pre>
+                  </div>
+                ))}
+              </div>
+            </Section>
           </Detail>
         )}
       </>
@@ -67,7 +85,6 @@ export default function Staff({ db, actor, go, page, id, run }: ScreenProps) {
     session: a.signedOut ? "Signed out" : "Signed in",
   }))
   const selected = rows.find((a) => a.id === id)
-  const options = roles.map((r) => <option key={r}>{r}</option>)
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -99,72 +116,109 @@ export default function Staff({ db, actor, go, page, id, run }: ScreenProps) {
         onOpen={(r) => go(page, r.id)}
       />
       {id === "invite" && (
-        <Detail title="Invite admin" onClose={close}>
+        <Detail
+          size="md"
+          title="Invite admin"
+          description="Invitation only. Access begins after simulated two-step setup."
+          footer={
+            <>
+              <Button type="button" variant="outline" onClick={close}>
+                Cancel
+              </Button>
+              <Button type="submit" form="invite">
+                Send invitation
+              </Button>
+            </>
+          }
+          onClose={close}
+        >
           <form
-            className="space-y-4"
+            id="invite"
+            className="grid gap-4 rounded-lg border bg-muted/20 p-4"
             onSubmit={async (e) => {
               e.preventDefault()
               if (await run("Invite admin", email, { role })) close()
             }}
           >
-            <Input
-              type="email"
-              required
-              aria-label="Admin email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-            />
-            <select
-              className="control"
-              aria-label="Role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              {options}
-            </select>
-            <p>Invitation only. Access begins after simulated two-step setup.</p>
-            <Button type="submit">Send invitation</Button>
+            <Field label="Email">
+              <Input
+                type="email"
+                required
+                aria-label="Admin email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+              />
+            </Field>
+            <Field label="Role">
+              <Choice label="Role" className="w-full sm:w-52" value={role} onChange={setRole} options={[...roles]} />
+            </Field>
           </form>
         </Detail>
       )}
       {selected && (
-        <Detail title={selected.email} onClose={close}>
-          <p>
-            {selected.twoStep ? "Two-step login enabled" : "Access blocked until two-step login is set up."}
-          </p>
-          {!selected.twoStep && <Button onClick={() => run("Simulate setup", id)}>Simulate setup</Button>}
+        <Detail
+          size="md"
+          title={selected.email}
+          description={selected.role + " · last sign-in " + (selected.lastLogin ? when(selected.lastLogin) : "never")}
+          badges={
+            <>
+              <Badge value={selected.login} />
+              <Badge value={selected.session} />
+            </>
+          }
+          onClose={close}
+        >
+          <Section title="Two-step login" surface>
+            <p className="text-sm text-muted-foreground">
+              {selected.twoStep
+                ? "Two-step login enabled. It is required at every sign-in."
+                : "Access blocked until two-step login is set up."}
+            </p>
+            {!selected.twoStep && (
+              <Button size="sm" className="justify-self-start" onClick={() => run("Simulate setup", id)}>
+                Simulate setup
+              </Button>
+            )}
+          </Section>
           {selected.id === actor.id ? (
-            <p>Ask another owner to manage your account.</p>
+            <Section title="Role" surface note="You can't change your own role. Ask another owner to manage your account.">
+              <p className="text-sm font-medium">{selected.role}</p>
+            </Section>
           ) : (
             <>
-              <label className="block">
-                Role{" "}
-                <select
-                  className="control"
-                  value={selected.role}
-                  onChange={(e) => run("Change role", id, { role: e.target.value })}
-                >
-                  {options}
-                </select>
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  disabled={selected.signedOut}
-                  onClick={() => run("Force sign-out", id)}
-                >
-                  Force sign-out
-                </Button>
-                <Button
-                  variant="destructive"
-                  onClick={async () => {
-                    if (await run("Remove admin", id)) close()
-                  }}
-                >
-                  Remove admin
-                </Button>
-              </div>
+              <Section title="Role" surface>
+                <Field label="Assigned role">
+                  <Choice
+                    label="Role"
+                    className="w-full sm:w-52"
+                    value={selected.role}
+                    onChange={(role) => run("Change role", id, { role })}
+                    options={[...roles]}
+                  />
+                </Field>
+              </Section>
+              <Section title="Danger zone" tone="danger" note="These take effect right away.">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={selected.signedOut}
+                    onClick={() => run("Force sign-out", id)}
+                  >
+                    Force sign-out
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={async () => {
+                      if (await run("Remove admin", id)) close()
+                    }}
+                  >
+                    Remove admin
+                  </Button>
+                </div>
+              </Section>
             </>
           )}
         </Detail>

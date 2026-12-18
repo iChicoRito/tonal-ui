@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import { pick } from "./pick"
 test("desktop sidebar stays collapsed", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Toggle sidebar" }).click()
@@ -29,7 +30,7 @@ test("requests can fail and recover", async ({ page }) => {
   test.skip(!process.env.DEV_TEST)
   await page.goto("/users")
   await page.getByLabel("Admin menu").click()
-  await page.getByLabel("Service simulation").selectOption("Error")
+  await pick(page, "Service simulation", "Error")
   await page.getByRole("button", { name: "Retry" }).click()
   await expect(page.locator("tbody tr").first()).toBeVisible()
 })
@@ -47,17 +48,17 @@ test("phone support navigation and account lookup", async ({ page }) => {
 test("admin saves draft for owner publication", async ({ page }) => {
   test.skip(!process.env.DEV_TEST)
   await page.goto("/")
-  await page.getByLabel("Switch role").selectOption("Admin")
+  await pick(page, "Switch role", "Admin")
   await page.getByRole("button", { name:"Tier manager" }).click()
   await page.getByLabel("Edit CTA",{exact:true}).click()
-  await page.getByLabel("Category plan").selectOption("Ultra")
+  await pick(page, "Category plan", "Ultra")
   await page.getByRole("button",{name:"Done",exact:true}).click()
   await page.getByRole("button",{name:"Save draft"}).click()
   await expect(page.getByText("Draft",{exact:true})).toBeVisible()
   await page.getByRole("button",{name:"Review changes"}).click()
   await expect(page.getByText("Only Owners can publish.")).toBeVisible()
   await page.keyboard.press("Escape")
-  await page.getByLabel("Switch role").selectOption("Owner")
+  await pick(page, "Switch role", "Owner")
   await page.getByRole("button",{name:"Tier manager"}).click()
   await page.getByRole("button",{name:"Review changes"}).click()
   await page.getByRole("button",{name:"Publish tiers"}).click()
@@ -72,7 +73,7 @@ test("admin saves draft for owner publication", async ({ page }) => {
 test("Support exports only permitted order fields", async ({page})=>{
   test.skip(!process.env.DEV_TEST)
   await page.goto("/")
-  await page.getByLabel("Switch role").selectOption("Support")
+  await pick(page, "Switch role", "Support")
   await page.getByRole("button",{name:"Orders and payments"}).click()
   const downloaded=page.waitForEvent("download")
   await page.getByLabel("Export CSV").click()

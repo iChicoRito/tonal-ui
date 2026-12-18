@@ -12,11 +12,8 @@
  button:not(:disabled), select { cursor:pointer }
  .dark {color-scheme: dark}
 }
-@layer components {
- .control { @apply min-w-0 max-w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm shadow-xs focus-visible:outline-ring; }
-}
-[data-slot="sidebar-content"] {scrollbar-width:thin}
 [data-slot="table-cell"] {padding-block: .8rem}
-[data-slot="sheet-content"] {overflow-y:auto}
+/* The dialog panel takes focus on open so no control gets a stray ring; the panel itself shows none. */
+:root [data-slot="dialog-content"][tabindex]:focus-visible {outline:none}
 @media(max-width:639px){input,select,textarea {font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}

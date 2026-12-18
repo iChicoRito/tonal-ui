@@ -1,8 +1,11 @@
 ﻿"use client"
 import { useState } from "react"
-import { Grid, Detail, Badge } from "@/shared"
+import { History as HistoryIcon, MessageSquare, Receipt } from "lucide-react"
+import { Grid, Detail, Badge, Choice, EmptyState, Section, Facts, Field, DatePicker, Timeline, when, plural } from "@/shared"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import type { ScreenProps, User } from "./types"
 
@@ -10,31 +13,21 @@ const usd = (amount?: number) => (amount == null ? "" : "$" + amount.toFixed(2))
 const mask = (key: { last4: string }) => "•••• •••• " + key.last4
 const today = (n = 0) => new Date(Date.now() + 86400000 * n).toISOString().slice(0, 10)
 function History({ rows }: { rows: string[] }) {
-  return rows.length ? (
-    <ul className="divide-y">
-      {rows.map((text, i) => (
-        <li key={i} className="py-3 whitespace-pre-wrap break-words">
-          {text}
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p className="py-4 text-muted-foreground">No records yet.</p>
-  )
+  return <Timeline rows={rows} empty={<EmptyState icon={HistoryIcon} title="No records yet" />} />
 }
 function Extend({ user, run }: { user: User; run: ScreenProps["run"] }) {
   const [expiry, setExpiry] = useState("")
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Input
-        className="w-auto"
-        aria-label="New expiry"
+      <DatePicker
+        label="New expiry"
+        placeholder="New expiry date"
         min={user.expiry}
-        type="date"
         value={expiry}
-        onChange={(e) => setExpiry(e.target.value)}
+        onChange={setExpiry}
       />
       <Button
+        variant="outline"
         disabled={!expiry || expiry <= user.expiry}
         onClick={() => run("Extend expiry", user.id, { expiry })}
       >
@@ -60,13 +53,13 @@ export default function Customers(props: ScreenProps) {
   const accounts = new Map(db.users.map((u) => [u.id, u]))
   const contact = (uid: string) => accounts.get(uid)?.email || "Deleted account"
   const link = (uid: string) => (
-    <Button variant="ghost" onClick={() => go("users", uid)}>
+    <Button variant="link" className="h-auto p-0 font-normal" onClick={() => go("users", uid)}>
       {contact(uid)}
     </Button>
   )
-  const action = (name: string, target = id, input = {}) => (
+  const action = (name: string, target = id, input = {}, size: "sm" | "default" = "sm") => (
     <Button
-      size="sm"
+      size={size}
       variant={["Delete account", "Ban user", "Revoke"].includes(name) ? "destructive" : "outline"}
       onClick={() => run(name, target, input)}
     >
@@ -74,7 +67,8 @@ export default function Customers(props: ScreenProps) {
     </Button>
   )
   const group = "flex flex-wrap items-center gap-2"
-  const fields = "grid gap-3 border-t pt-4"
+  const rowList = "divide-y rounded-lg border text-sm"
+  const row = "flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5"
   if (page === "users") {
     const rows = db.users
       .filter((u) => u.status !== "deleted")
@@ -129,161 +123,222 @@ export default function Customers(props: ScreenProps) {
           onOpen={(r) => go(page, r.id)}
         />
         {u && (
-          <Detail title={u.name} onClose={close}>
-            <p>
-              {u.email} · {id}
-            </p>
+          <Detail
+            size="lg"
+            title={u.name}
+            description={
+              <>
+                {u.email} <span className="font-mono text-xs">· {id}</span>
+              </>
+            }
+            badges={
+              <>
+                <Badge value={u.plan} />
+                <Badge value={u.status} />
+              </>
+            }
+            onClose={close}
+          >
             <Tabs key={id} defaultValue="Overview" className="min-w-0 gap-5">
-              <div className="overflow-x-auto pb-1">
-                <TabsList>
+              <ScrollArea className="pb-2.5">
+                <TabsList className="mb-px">
                   {tabs.map((t) => (
                     <TabsTrigger key={t} value={t}>
                       {t}
                     </TabsTrigger>
                   ))}
                 </TabsList>
-              </div>
-              <TabsContent value="Overview" className="space-y-5">
-                <div className={group}>
-                  <Badge value={u.plan} />
-                  <Badge value={u.status} />
-                  {u.source}
-                  {u.expiry && " · Expires " + u.expiry}
-                </div>
-                {key && (
-                  <Button variant="outline" onClick={() => go("licenses", key.id)}>
-                    {mask(key)}
-                  </Button>
-                )}
-                {team && (
-                  <Button variant="ghost" onClick={() => go("teams", team.id)}>
-                    {team.id} · {team.ownerId === id ? "Owner" : "Member"}
-                  </Button>
-                )}
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
+              <TabsContent value="Overview" className="grid gap-6">
+                <Section title="Access">
+                  <Facts
+                    items={[
+                      ["Source", u.source],
+                      ["Expires", u.expiry ? when(u.expiry) : "Never"],
+                      [
+                        "License key",
+                        key ? (
+                          <Button variant="link" className="h-auto p-0 font-mono font-normal" onClick={() => go("licenses", key.id)}>
+                            {mask(key)}
+                          </Button>
+                        ) : (
+                          "None"
+                        ),
+                      ],
+                      [
+                        "Team",
+                        team ? (
+                          <Button variant="link" className="h-auto p-0 font-normal" onClick={() => go("teams", team.id)}>
+                            {team.id} · {team.ownerId === id ? "Owner" : "Member"}
+                          </Button>
+                        ) : (
+                          "None"
+                        ),
+                      ],
+                    ]}
+                  />
+                </Section>
                 {admin && u.source !== "Team" && (
-                  <section className={fields}>
-                    <h3 className="font-semibold">Plans and access</h3>
-                    {team && <p>Removing Ultra access also closes this team and removes all seats.</p>}
-                    <div className={group}>
-                      <select
-                        className="control"
-                        aria-label="Grant plan"
-                        value={plan}
-                        onChange={(e) => setPlan(e.target.value)}
-                      >
-                        <option>Premium</option>
-                        <option>Ultra</option>
-                      </select>
-                      <select
-                        className="control capitalize"
-                        aria-label="Grant type"
-                        value={source}
-                        onChange={(e) => setSource(e.target.value)}
-                      >
-                        {["gift", "compensation", "partner", "test"].map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </select>
-                      {plan === "Premium" && (
-                        <Input
-                          className="w-auto"
-                          type="date"
-                          aria-label="Grant expiry"
-                          min={today(1)}
-                          value={expiry}
-                          onChange={(e) => setExpiry(e.target.value)}
+                  <Section
+                    title="Change plan"
+                    surface
+                    note={team ? "Removing Ultra access also closes this team and removes all seats." : undefined}
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="Plan">
+                        <Choice
+                          label="Grant plan"
+                          className="w-full"
+                          value={plan}
+                          onChange={setPlan}
+                          options={["Premium", "Ultra"]}
                         />
+                      </Field>
+                      <Field label="Grant type">
+                        <Choice
+                          label="Grant type"
+                          className="w-full capitalize"
+                          value={source}
+                          onChange={setSource}
+                          options={["gift", "compensation", "partner", "test"].map((s) => ({
+                            value: s,
+                            label: <span className="capitalize">{s}</span>,
+                          }))}
+                        />
+                      </Field>
+                      {plan === "Premium" && (
+                        <Field label="Expiry">
+                          <DatePicker
+                            label="Grant expiry"
+                            className="w-full"
+                            min={today(1)}
+                            value={expiry}
+                            onChange={setExpiry}
+                          />
+                        </Field>
                       )}
-                      <Button
-                        title={plan === u.plan ? "Already on this plan" : undefined}
-                        disabled={plan === u.plan}
-                        onClick={() => run("Grant access", id, { plan, source, expiry })}
-                      >
-                        Grant access
-                      </Button>
+                      <div className="flex items-end sm:justify-end sm:col-start-2">
+                        <Button
+                          title={plan === u.plan ? "Already on this plan" : undefined}
+                          disabled={plan === u.plan}
+                          onClick={() => run("Grant access", id, { plan, source, expiry })}
+                        >
+                          Grant access
+                        </Button>
+                      </div>
                     </div>
-                    {u.plan === "Premium" && <Extend user={u} run={run} />}
-                    {u.plan !== "Free" && <div>{action("Downgrade to Free")}</div>}
-                  </section>
+                    {u.plan === "Premium" && (
+                      <div className="grid gap-2 border-t pt-4">
+                        <Field label="Extend current expiry">
+                          <Extend user={u} run={run} />
+                        </Field>
+                      </div>
+                    )}
+                  </Section>
                 )}
-                <section className={fields}>
-                  <h3 className="font-semibold">Account · {u.sessions} active sessions</h3>
+                <Section title="Account" surface hint={plural(u.sessions, "active session")}>
                   <div className={group}>
                     {action("Resend sign-in email")}
-                    {admin && (
-                      <>
-                        {action("Sign out all sessions")}
-                        {u.status !== "banned" && (
-                          <>
-                            {action(u.status === "active" ? "Suspend user" : "Unsuspend")}
-                            {action("Ban user")}
-                          </>
-                        )}
-                        {actor.role === "Owner" && (
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={async () => {
-                              if (await run("Delete account", id)) close()
-                            }}
-                          >
-                            Delete account
-                          </Button>
-                        )}
-                      </>
-                    )}
+                    {admin && action("Sign out all sessions")}
+                    {admin && u.status === "suspended" && action("Unsuspend")}
                   </div>
-                  {u.emailSent && <p>Sign-in email simulated at {new Date(u.emailSent).toLocaleString()}</p>}
-                </section>
+                  {u.emailSent && (
+                    <p className="text-xs text-muted-foreground">
+                      Sign-in email simulated {when(u.emailSent)}
+                    </p>
+                  )}
+                </Section>
+                {admin && (
+                  <Section title="Danger zone" tone="danger" note="These take effect right away.">
+                    <div className={group}>
+                      {u.source !== "Team" && u.plan !== "Free" && action("Downgrade to Free")}
+                      {u.status === "active" && action("Suspend user")}
+                      {u.status !== "banned" && action("Ban user")}
+                      {actor.role === "Owner" && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={async () => {
+                            if (await run("Delete account", id)) close()
+                          }}
+                        >
+                          Delete account
+                        </Button>
+                      )}
+                    </div>
+                  </Section>
+                )}
               </TabsContent>
               <TabsContent value="Orders">
-                {db.orders
-                  .filter((o) => o.userId === id)
-                  .map((o) => (
-                    <div className={group} key={o.id}>
-                      <Button variant="ghost" onClick={() => go("orders", o.id)}>
-                        {o.id}
-                      </Button>
-                      {admin ? o.date : o.plan} <Badge value={o.status} /> {usd(o.amount)}{" "}
-                      {!!o.refunded && usd(o.refunded) + " returned"}
-                    </div>
-                  ))}
-                {!db.orders.some((o) => o.userId === id) && "No orders yet."}
+                {db.orders.some((o) => o.userId === id) ? (
+                  <ul className="divide-y overflow-hidden rounded-lg border bg-muted/15 text-sm">
+                    {db.orders
+                      .filter((o) => o.userId === id)
+                      .map((o) => (
+                        <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 transition-colors hover:bg-muted/40" key={o.id}>
+                          <Button variant="link" className="h-auto p-0 font-mono text-xs" onClick={() => go("orders", o.id)}>
+                            {o.id}
+                          </Button>
+                          <span className="text-xs text-muted-foreground">{admin ? when(o.date) : o.plan}</span>
+                          <Badge value={o.status} />
+                          <span className="ml-auto font-medium tabular-nums">
+                            {usd(o.amount)}
+                            {!!o.refunded && (
+                              <span className="font-normal text-muted-foreground"> · {usd(o.refunded)} returned</span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <EmptyState icon={Receipt} title="No orders yet" />
+                )}
               </TabsContent>
-              <TabsContent value="Downloads">
-                {downloads.length} downloads
+              <TabsContent value="Downloads" className="grid gap-4">
+                <p className="text-xs text-muted-foreground">
+                  {plural(downloads.length, "download")}
+                  {downloads.length > 20 && " · latest 20 shown"}
+                </p>
                 <History rows={downloads.slice(0, 20).map((d) => d.date + " · " + d.soundId)} />
               </TabsContent>
               <TabsContent value="Sign-ins">
                 <History rows={u.signIns.map((s) => [s.date, s.device, s.location].join(" · "))} />
               </TabsContent>
-              <TabsContent value="Support">
-                {!tickets.length && "No messages yet."}
+              <TabsContent value="Support" className="grid gap-6">
+                {!tickets.length && <EmptyState icon={MessageSquare} title="No messages yet" />}
                 {tickets.map((t) => (
-                  <section key={t.id}>
-                    <Button variant="outline" onClick={() => go("support", t.id)}>
-                      {t.subject}
-                    </Button>
+                  <Section
+                    key={t.id}
+                    title={
+                      <Button variant="link" className="h-auto p-0 font-semibold" onClick={() => go("support", t.id)}>
+                        {t.subject}
+                      </Button>
+                    }
+                  >
                     <History rows={t.messages.map((m) => m.author + " · " + m.body)} />
-                  </section>
+                  </Section>
                 ))}
               </TabsContent>
-              <TabsContent value="Notes" className="space-y-3">
-                <textarea
-                  className="control w-full"
-                  aria-label="Internal note"
-                  placeholder="Internal note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-                <Button
-                  disabled={!note.trim()}
-                  onClick={async () => {
-                    if (await run("Add note", id, { note })) setNote("")
-                  }}
-                >
-                  Add note
-                </Button>
+              <TabsContent value="Notes" className="grid gap-5">
+                <div className="grid gap-3 rounded-lg border bg-muted/20 p-3.5">
+                  <Textarea
+                    aria-label="Internal note"
+                    placeholder="Write an internal note…"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                  <Button
+                    size="sm"
+                    className="justify-self-end"
+                    disabled={!note.trim()}
+                    onClick={async () => {
+                      if (await run("Add note", id, { note })) setNote("")
+                    }}
+                  >
+                    Add note
+                  </Button>
+                </div>
                 <History rows={u.notes} />
               </TabsContent>
               {admin && (
@@ -317,44 +372,54 @@ export default function Customers(props: ScreenProps) {
           onOpen={(r) => go(page, r.id)}
         />
         {t && (
-          <Detail title={t.id + " · " + t.seats + " seats"} onClose={close}>
-            {t.members.map((m) => (
-              <div className={fields} key={m.email}>
-                <div>{m.userId ? link(m.userId) : m.email}</div>
-                <div className={group}>
-                  <Badge value={m.userId === t.ownerId ? "Owner" : m.userId ? "active" : "invited"} />
-                  {m.joined && "Joined " + m.joined}
-                </div>
-                {admin && m.userId !== t.ownerId && (
-                  <div className={group}>
-                    {m.userId && action("Transfer ownership", id, { email: m.email })}
-                    {action(m.userId ? "Remove member" : "Cancel invite", id, { email: m.email })}
-                  </div>
-                )}
-              </div>
-            ))}
-            {admin &&
-              (t.members.length === 5 ? (
-                <p>All five seats are in use.</p>
-              ) : (
-                <div className={fields}>
-                  <Input
-                    type="email"
-                    aria-label="Invite email"
-                    placeholder="Member email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                  <Button
-                    disabled={!email}
-                    onClick={async () => {
+          <Detail size="md" title={t.id} description={"Owned by " + t.owner + " · created " + when(t.created)} onClose={close}>
+            <Section title="Members" hint={t.seats + " seats used"}>
+              <ul className="divide-y overflow-hidden rounded-lg border bg-muted/15 text-sm">
+                {t.members.map((m) => (
+                  <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5" key={m.email}>
+                    <div className="grid min-w-0 gap-1">
+                      <div className="truncate font-medium">{m.userId ? link(m.userId) : m.email}</div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <Badge value={m.userId === t.ownerId ? "Owner" : m.userId ? "active" : "invited"} />
+                        {m.joined && <span>Joined {when(m.joined)}</span>}
+                      </div>
+                    </div>
+                    {admin && m.userId !== t.ownerId && (
+                      <div className="ml-auto flex flex-wrap gap-2">
+                        {m.userId && action("Transfer ownership", id, { email: m.email })}
+                        {action(m.userId ? "Remove member" : "Cancel invite", id, { email: m.email })}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+            {admin && (
+              <Section title="Invite member" surface>
+                {t.members.length === 5 ? (
+                  <p className="text-sm text-muted-foreground">All five seats are in use.</p>
+                ) : (
+                  <form
+                    className="flex flex-wrap gap-2 sm:flex-nowrap"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
                       if (await run("Invite member", id, { email })) setEmail("")
                     }}
                   >
-                    Invite member
-                  </Button>
-                </div>
-              ))}
+                    <Input
+                      type="email"
+                      aria-label="Invite email"
+                      placeholder="member@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                    <Button type="submit" disabled={!email} className="shrink-0">
+                      Invite member
+                    </Button>
+                  </form>
+                )}
+              </Section>
+            )}
           </Detail>
         )}
       </>
@@ -387,26 +452,39 @@ export default function Customers(props: ScreenProps) {
           onOpen={(r) => go(page, r.id)}
         />
         {k && (
-          <Detail title={k.key} onClose={close}>
-            <div>{link(k.userId)}</div>
-            <div className={group}>
-              <Badge value={k.plan} />
-              <Badge value={k.status} />
-              Created {k.created}
-            </div>
-            {k.revoked && <p>Revoked {k.revoked}</p>}
-            <section className={fields}>
-              <h3 className="font-semibold">Usage · {k.devices} devices</h3>
+          <Detail
+            size="md"
+            title={<span className="font-mono">{k.key}</span>}
+            description={<>Issued to {link(k.userId)}</>}
+            badges={
+              <>
+                <Badge value={k.plan} />
+                <Badge value={k.status} />
+              </>
+            }
+            footer={
+              admin && (
+                <>
+                  {accounts.get(k.userId)?.plan === k.plan &&
+                    !rows.some((r) => r.id !== id && r.userId === k.userId && r.status === "active") &&
+                    action("Reissue", id, {}, "default")}
+                  {k.status === "active" && action("Revoke", id, {}, "default")}
+                </>
+              )
+            }
+            onClose={close}
+          >
+            <Section title="Key">
+              <Facts
+                items={[
+                  ["Created", when(k.created)],
+                  ...(k.revoked ? [["Revoked on", when(k.revoked)] as [string, string]] : []),
+                ]}
+              />
+            </Section>
+            <Section title="Devices" hint={plural(k.devices, "device")}>
               <History rows={k.usage} />
-            </section>
-            {admin && (
-              <div className={group}>
-                {k.status === "active" && action("Revoke")}
-                {accounts.get(k.userId)?.plan === k.plan &&
-                  !rows.some((r) => r.id !== id && r.userId === k.userId && r.status === "active") &&
-                  action("Reissue")}
-              </div>
-            )}
+            </Section>
           </Detail>
         )}
       </>
@@ -452,27 +530,44 @@ export default function Customers(props: ScreenProps) {
           onOpen={(r) => go(page, r.id)}
         />
         {s && (
-          <Detail title={s.id} onClose={close}>
-            <div>{link(s.userId)}</div>
-            <div className={group}>
-              Premium <Badge value={s.status} />
-            </div>
-            <p>
-              Started {s.started} ·{" "}
-              {s.status === "active"
-                ? "Renews"
-                : s.status === "canceled"
-                  ? "Access until"
-                  : s.status === "grace"
-                    ? "Grace period ends"
-                    : "Ended"}{" "}
-              {s.renewal}
-            </p>
-            {["active", "grace", "canceled"].includes(s.status) && (
+          <Detail
+            size="md"
+            title={s.id}
+            description={<>Billed to {link(s.userId)}</>}
+            badges={
               <>
-                <div>{action(s.status === "canceled" ? "Resume renewal" : "Cancel renewal")}</div>
-                <Extend user={accounts.get(s.userId)!} run={run} />
+                <Badge value="Premium" />
+                <Badge value={s.status} />
               </>
+            }
+            onClose={close}
+          >
+            <Section title="Billing period">
+              <Facts
+                items={[
+                  ["Started", when(s.started)],
+                  [
+                    s.status === "active"
+                      ? "Renews"
+                      : s.status === "canceled"
+                        ? "Access until"
+                        : s.status === "grace"
+                          ? "Grace period ends"
+                          : "Ended",
+                    when(s.renewal),
+                  ],
+                ]}
+              />
+            </Section>
+            {["active", "grace", "canceled"].includes(s.status) && (
+              <Section title="Renewal" surface>
+                <div className={group}>{action(s.status === "canceled" ? "Resume renewal" : "Cancel renewal")}</div>
+                <div className="border-t pt-4">
+                  <Field label="Extend current expiry">
+                    <Extend user={accounts.get(s.userId)!} run={run} />
+                  </Field>
+                </div>
+              </Section>
             )}
           </Detail>
         )}
@@ -505,100 +600,130 @@ export default function Customers(props: ScreenProps) {
       />
       {o && (
         <Detail
+          size="lg"
           title={o.id}
+          description={admin ? <>{link(o.userId)} · {when(o.date)}</> : undefined}
+          badges={
+            <>
+              <Badge value={o.plan} />
+              <Badge value={o.status} />
+            </>
+          }
+          footer={
+            admin && (
+              <>
+                <Button variant="outline" onClick={() => setProvider(!provider)}>
+                  {provider ? "Close provider dashboard" : "Open provider dashboard"}
+                </Button>
+                {o.status !== "failed" && action("Resend receipt", id, {}, "default")}
+                {["paid", "partially refunded"].includes(o.status) && (
+                  <Button type="submit" form="refund">
+                    Refund
+                  </Button>
+                )}
+              </>
+            )
+          }
           onClose={() => {
             setProvider(false)
             close()
           }}
         >
-          {!admin ? (
-            <div className={group}>
-              <Badge value={o.plan} />
-              <Badge value={o.status} />
-            </div>
-          ) : (
+          {admin && (
             <>
-              <div>{link(o.userId)}</div>
-              <div className={group}>
-                <Badge value={o.status} />
-                {o.date} · {o.reference}
-              </div>
-              <section className={fields}>
-                <h3 className="font-semibold">Line items</h3>
-                <p>
-                  1 × {o.plan} {o.plan === "Ultra" ? "lifetime" : "annual"} · {o.type}
-                </p>
-                {admin && (
-                  <>
-                    <p>Coupon · {o.coupon || "None"}</p>
-                    <p>
-                      Total · {usd(o.amount)} USD including {usd(o.tax)} tax
-                    </p>
+              <Section title="Summary">
+                <div className="overflow-hidden rounded-lg border bg-card text-sm tabular-nums">
+                  <div className="grid gap-2.5 p-4">
+                    <div className="flex justify-between gap-4">
+                      <span>
+                        {o.plan} {o.plan === "Ultra" ? "lifetime" : "annual"}
+                        <span className="capitalize text-muted-foreground"> · {o.type}</span>
+                      </span>
+                      <span>{usd((o.amount ?? 0) - (o.tax ?? 0))}</span>
+                    </div>
+                    <div className="flex justify-between gap-4 text-muted-foreground">
+                      <span>Coupon</span>
+                      <span>{o.coupon || "None"}</span>
+                    </div>
+                    <div className="flex justify-between gap-4 text-muted-foreground">
+                      <span>Tax</span>
+                      <span>{usd(o.tax)}</span>
+                    </div>
                     {db.refunds
                       .filter((r) => r.orderId === id)
                       .map((r, i) => (
-                        <p key={i}>
-                          {r.date} · Refunded {usd(r.amount)} · {r.reason}
-                        </p>
+                        <div key={i} className="flex justify-between gap-4 text-destructive/90">
+                          <span className="min-w-0">
+                            Refund · {when(r.date)} · {r.reason}
+                          </span>
+                          <span className="shrink-0">−{usd(r.amount)}</span>
+                        </div>
                       ))}
-                  </>
-                )}
-              </section>
-              <section className={fields}>
-                <h3 className="font-semibold">Provider events</h3>
+                  </div>
+                  <div className="flex justify-between gap-4 border-t bg-muted/30 px-4 py-3 font-semibold">
+                    <span>Total paid</span>
+                    <span>{usd(o.amount)} USD</span>
+                  </div>
+                </div>
+                <Facts
+                  items={[
+                    ["Reference", <span className="font-mono text-xs">{o.reference}</span>],
+                    ...(o.receipt ? [["Receipt sent", when(o.receipt)] as [string, string]] : []),
+                  ]}
+                />
+              </Section>
+              <Section title="Provider events">
                 <History rows={o.events} />
-              </section>
-            </>
-          )}
-          {admin && (
-            <>
-              <div className={group}>
-                <Button variant="outline" onClick={() => setProvider(!provider)}>
-                  {provider ? "Close provider dashboard" : "Open provider dashboard"}
-                </Button>
-                {o.status !== "failed" && action("Resend receipt")}
-              </div>
+              </Section>
               {provider && (
-                <section className={fields}>
-                  <h3 className="font-semibold">Mock provider dashboard</h3>
-                  <p>
-                    {o.reference} · {o.user}
-                  </p>
-                  <p>
-                    {usd(o.amount)} USD · {o.status}
-                  </p>
-                  <p>Refunded · {usd(o.refunded)}</p>
-                </section>
-              )}
-              {o.receipt && <p>Receipt simulated at {new Date(o.receipt).toLocaleString()}</p>}
-              {["paid", "partially refunded"].includes(o.status) && (
-                <form
-                  key={balance}
-                  className={fields}
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    run("Refund", id, { amount: String(new FormData(e.currentTarget).get("amount")) })
-                  }}
-                >
-                  <label htmlFor="amount">Refund amount (USD) · {balance} remaining</label>
-                  <Input
-                    id="amount"
-                    name="amount"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    max={balance}
-                    defaultValue={balance}
-                    required
+                <Section title="Mock provider dashboard">
+                  <Facts
+                    items={[
+                      ["Customer", o.user],
+                      ["Charged", usd(o.amount) + " USD · " + o.status],
+                      ["Refunded", usd(o.refunded) || "$0.00"],
+                    ]}
                   />
-                  {db.users.some((u) => u.orderId === id) && (
-                    <p>A full refund removes access and revokes active keys, including team seats.</p>
-                  )}
-                  <Button type="submit">Refund</Button>
-                </form>
+                </Section>
+              )}
+              {["paid", "partially refunded"].includes(o.status) && (
+                <Section
+                  title="Refund"
+                  surface
+                  note={
+                    db.users.some((u) => u.orderId === id)
+                      ? "A full refund removes access and revokes active keys, including team seats."
+                      : undefined
+                  }
+                >
+                  <form
+                    id="refund"
+                    key={balance}
+                    className="grid max-w-xs gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      run("Refund", id, { amount: String(new FormData(e.currentTarget).get("amount")) })
+                    }}
+                  >
+                    <label htmlFor="amount" className="text-xs font-medium text-muted-foreground">
+                      Refund amount (USD) <span className="font-normal">· ${balance} remaining</span>
+                    </label>
+                    <Input
+                      id="amount"
+                      name="amount"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      max={balance}
+                      defaultValue={balance}
+                      required
+                    />
+                  </form>
+                </Section>
               )}
             </>
           )}
+          {!admin && <Facts items={[["Plan", o.plan], ["Status", o.status]]} />}
         </Detail>
       )}
     </>

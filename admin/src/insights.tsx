@@ -10,7 +10,8 @@ import {
   PieChart,
   Pie,
 } from "recharts"
-import { Badge, Detail, Grid, Stats } from "@/shared"
+import { Download, Receipt, MessageSquare } from "lucide-react"
+import { Badge, Choice, Detail, EmptyState, Facts, Grid, Section, Stats, chartTick, chartTooltip, when } from "@/shared"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Inbox from "./inbox"
@@ -28,7 +29,7 @@ function split(orders: Order[]) {
 }
 type Point = { date: string; Revenue: number; Signups: number; Downloads: number }
 function Trend({ data, metric }: { data: Point[]; metric: "Revenue" | "Signups" | "Downloads" }) {
-  const color = metric === "Signups" ? "#10b981" : "#5286fa"
+  const color = { Revenue: "var(--chart-1)", Signups: "var(--chart-2)", Downloads: "var(--chart-3)" }[metric]
   return (
     <Card className="min-w-0 px-5">
       <h2 className="font-semibold">{metric} over time</h2>
@@ -37,8 +38,8 @@ function Trend({ data, metric }: { data: Point[]; metric: "Revenue" | "Signups" 
           <AreaChart data={data} margin={{ left: -16, right: 12, top: 8 }}>
             <defs>
               <linearGradient id={metric} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity={0.4} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+                <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.35 }} />
+                <stop offset="100%" style={{ stopColor: color, stopOpacity: 0.02 }} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
@@ -47,13 +48,15 @@ function Trend({ data, metric }: { data: Point[]; metric: "Revenue" | "Signups" 
               tickFormatter={(s) => s.slice(5)}
               tickMargin={10}
               minTickGap={24}
-              fontSize={11}
+              tick={chartTick}
               tickLine={false}
               axisLine={false}
             />
-            <YAxis allowDecimals={false} fontSize={11} tickLine={false} axisLine={false} />
+            <YAxis allowDecimals={false} tick={chartTick} tickLine={false} axisLine={false} />
             <Tooltip
-              contentStyle={{ background: "var(--popover)", borderRadius: 10, borderColor: "var(--border)" }}
+              {...chartTooltip}
+              cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.4 }}
+              labelFormatter={(label) => when(String(label))}
               formatter={(value) => (metric === "Revenue" ? money(Number(value)) : String(value))}
             />
             <Area
@@ -61,6 +64,7 @@ function Trend({ data, metric }: { data: Point[]; metric: "Revenue" | "Signups" 
               dataKey={metric}
               stroke={color}
               strokeWidth={2}
+              activeDot={{ r: 4, fill: color, stroke: "var(--card)", strokeWidth: 2 }}
               fill={"url(#" + metric + ")"}
               isAnimationActive={false}
             />
@@ -90,7 +94,7 @@ function Ranking({
   return (
     <Card className="min-w-0 px-5">
       <h2 className="font-semibold">{title}</h2>
-      {!items.length && "No downloads in this period"}
+      {!items.length && <EmptyState icon={Download} title="No downloads in this period" />}
       <ol className="space-y-1">
         {items.map(([key, n], i) => (
           <li key={key}>
@@ -100,7 +104,7 @@ function Ranking({
               className="relative flex w-full items-center gap-3 rounded-md px-2 py-2 text-left tabular-nums enabled:hover:bg-muted"
             >
               <span
-                className="absolute inset-y-0 left-0 rounded-md bg-blue-500/10"
+                className="absolute inset-y-0 left-0 rounded-md bg-primary/10"
                 style={{ width: (n / items[0][1]) * 100 + "%" }}
               />
               <span className="w-5 text-xs text-muted-foreground">{i + 1}</span>
@@ -140,26 +144,49 @@ function Alerts({ db, id, page, run, go }: ScreenProps) {
         onOpen={(r) => go(page, r.id)}
       />
       {alert && user && (
-        <Detail title={alert.type} onClose={() => go(page)}>
-          <p>
-            {alert.details} · <Badge value={alert.status} />
-          </p>
-          <p>
-            {user.email} · {user.status}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {alert.status === "new" && (
-              <Button onClick={() => run("Mark reviewed", id)}>Mark reviewed</Button>
-            )}
-            <Button variant="outline" onClick={() => go("users", user.id)}>
-              Open user
-            </Button>
-            {user.status === "active" && (
-              <Button variant="destructive" onClick={() => run("Suspend user", user.id)}>
-                Suspend user
+        <Detail
+          size="md"
+          title={alert.type}
+          description={"Detected " + when(alert.date)}
+          badges={<Badge value={alert.status} />}
+          footer={
+            alert.status === "new" && (
+              <Button onClick={() => run("Mark reviewed", id)}>
+                Mark reviewed
               </Button>
+            )
+          }
+          onClose={() => go(page)}
+        >
+          <Section title="Alert">
+            <div className="rounded-lg border bg-muted/20 px-4 py-3 text-sm text-foreground">
+              {alert.details}
+            </div>
+          </Section>
+          <Section title="Account">
+            <Facts
+              items={[
+                [
+                  "Email",
+                  <Button variant="link" className="h-auto p-0 font-normal" onClick={() => go("users", user.id)}>
+                    {user.email}
+                  </Button>,
+                ],
+                ["Status", <Badge value={user.status} />],
+              ]}
+            />
+            {user.status === "active" && (
+              <div className="flex justify-start">
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => run("Suspend user", user.id)}
+                >
+                  Suspend user
+                </Button>
+              </div>
             )}
-          </div>
+          </Section>
         </Detail>
       )}
     </>
@@ -201,7 +228,7 @@ function summary(db: DB, days: number) {
   const mix = (["Free", "Premium", "Ultra"] as const).map((name, i) => ({
     name,
     value: active.filter((u) => u.plan === name).length,
-    fill: ["#94a3b8", "#e8ae40", "#5286fa"][i],
+    fill: ["var(--muted-foreground)", "var(--chart-4)", "var(--chart-1)"][i],
   }))
   const orders = db.orders.filter((o) => o.date >= start).sort((a, b) => b.date.localeCompare(a.date))
   const messages = db.tickets
@@ -271,18 +298,12 @@ function Report(props: ScreenProps) {
         <span>Previous {days} days</span>
         {financial && page === "dashboard" && <span>· {comparison} in the prior period</span>}
       </div>
-      <select
-        className="control"
-        aria-label="Reporting period"
-        value={days}
-        onChange={(e) => setDays(Number(e.target.value))}
-      >
-        {[7, 30, 90].map((n) => (
-          <option key={n} value={n}>
-            Last {n} days
-          </option>
-        ))}
-      </select>
+      <Choice
+        label="Reporting period"
+        value={String(days)}
+        onChange={(v) => setDays(Number(v))}
+        options={[7, 30, 90].map((n) => ({ value: String(n), label: "Last " + n + " days" }))}
+      />
     </div>
   )
   const top = (
@@ -357,7 +378,7 @@ function Report(props: ScreenProps) {
           {financial && <Trend metric="Signups" data={points} />}
           <Card className="px-5">
             <h2 className="font-semibold">Recent orders</h2>
-            {!orders.length && "No orders in this period"}
+            {!orders.length && <EmptyState icon={Receipt} title="No orders in this period" />}
             {orders.slice(0, 5).map((o) => (
               <button
                 className="flex flex-wrap justify-between gap-1 hover:underline"
@@ -376,7 +397,7 @@ function Report(props: ScreenProps) {
       </div>
       <Card className="px-5">
         <h2 className="font-semibold">Latest support messages</h2>
-        {!messages.length && "No messages in this period"}
+        {!messages.length && <EmptyState icon={MessageSquare} title="No messages in this period" />}
         {messages.slice(0, 4).map((m, i) => (
           <button key={i} className="truncate text-left hover:underline" onClick={() => go("support", m.id)}>
             <strong>{m.author}</strong> · {m.body}
