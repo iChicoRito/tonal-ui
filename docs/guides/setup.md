@@ -10,6 +10,18 @@ Run the project locally.
 
 No environment variables or secrets are needed.
 
+## Staff demo
+
+From the repository root, open a separate terminal and run the following commands.
+
+```powershell
+Set-Location admin
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open http://localhost:3001. Run the public site alongside it on port 3000 for original MP3 previews. The admin works with labeled sample audio on its own. Use the role selector in development, or the account menu to simulate failures and empty states. To restore the original records, select Owner and choose Reset demo. See [admin data flow](../architecture/admin.md).
+
 ## Premium previews (only with the private `sounds-premium/` folder)
 
 After a premium recipe changes, render the previews again and commit the output (`web/public/previews/`, `web/src/lib/premium.json`):

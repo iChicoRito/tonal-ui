@@ -11,3 +11,4 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0004](0004-premium-sounds-as-previews.md) | Keep premium sound code off the client; play premium sounds from MP3 previews (amends 0001) | accepted |
 | [0005](0005-label-only-tiers-pre-production.md) | Pre-production: tier.json labels 150 free sounds; every sound stays playable (amends 0004) | accepted |
 | [0006](0006-nextjs-app-router-monolith.md) | Use Next.js App Router inside `web/` for a monolith architecture (supersedes 0003) | accepted |
+| [0008](0008-admin-frontend.md) | Separate staff demo | accepted |

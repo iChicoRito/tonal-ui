@@ -4,6 +4,8 @@ Tonal UI sounds is a Next.js App Router web app in `web/` (Next.js 16, React 19,
 
 ## Parts
 
+The [admin panel](admin.md) runs separately in `admin/` on port 3001. The following components belong to the public site.
+
 | Part | Folder | Job |
 |---|---|---|
 | Sound engine | `web/src/lib/engine-core.js` | Settings, noise, mastering chain, spatial router (stereo and 3D HRTF), primitives, sound registry (`addSounds`), `playSynth`, and player. No recipes. |

@@ -5,7 +5,7 @@ CLAUDE.local.md
 *.kit-new
 # Local tool output
 .playwright-mcp/
-graphify-out/
+# graphify-out/
 # Next.js and Playwright
 web/.next/
 web/out/

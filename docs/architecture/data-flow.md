@@ -1,5 +1,7 @@
 # Data flow
 
+See [admin data flow](admin.md#data-flow) for the staff demo. The steps below describe public playback.
+
 How one typical request moves through the system. There is no server request: a "request" here is a user clicking a sound card.
 
 1. On load, `SoundProvider` (`web/src/components/sound-provider.tsx`) hydrates with `DEF` and reads saved settings from `localStorage` key `tonal-ui-settings` in a mount effect. It keeps only known keys with the right type and falls back to `DEF` for anything else.
